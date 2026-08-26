@@ -20,8 +20,8 @@ export default function Confirmation() {
     <div className="bg-cream px-4 pt-28 pb-24">
       <div className="mx-auto max-w-lg text-center">
         <p className="eyebrow text-olive">Confirmed</p>
-        <h1 className="mt-3 font-display text-5xl italic">You’re on the list.</h1>
-        <p className="mt-6 font-display text-3xl text-wine">{booking.id}</p>
+        <h1 className="mt-4 font-display text-6xl font-light italic">You’re on the list.</h1>
+        <p className="mt-8 font-display text-4xl font-light italic text-ink-soft">{booking.id}</p>
         <p className="mt-6 text-lg leading-relaxed">
           {prettyDate(booking.date)} at {toPrettyTime(booking.time)}
           <br />
@@ -36,13 +36,13 @@ export default function Confirmation() {
           <button
             type="button"
             onClick={() => downloadIcs(booking)}
-            className="inline-flex min-h-12 items-center bg-wine px-6 text-[0.75rem] tracking-[0.16em] text-cream uppercase"
+            className="btn-solid"
           >
             Add to calendar
           </button>
           <Link
             to="/menu"
-            className="inline-flex min-h-12 items-center border border-ink/20 px-6 text-[0.75rem] tracking-[0.16em] uppercase"
+            className="btn-line text-ink"
           >
             Peek at the menu
           </Link>

@@ -24,9 +24,22 @@ export default function About() {
   return (
     <div className="bg-cream pt-24 pb-24">
       <header className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <p className="eyebrow text-wine">Since 2018</p>
-        <h1 className="mt-3 font-display text-5xl italic sm:text-6xl">The second room</h1>
+        <p className="eyebrow text-olive">Since {restaurant.since}</p>
+        <h1 className="mt-4 font-display text-5xl leading-[1.05] font-light italic sm:text-6xl">
+          In the neighborhood, with the neighborhood at the table.
+        </h1>
       </header>
+
+      <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-6 px-4 text-center sm:px-6">
+        <div className="border-t border-olive/40 pt-5">
+          <p className="font-display text-5xl font-light italic text-olive">{restaurant.since}</p>
+          <p className="mt-2 text-sm text-ink-soft">Carroll Gardens. Twenty-eight seats, an oven slightly too large, neighbors who stayed.</p>
+        </div>
+        <div className="border-t border-olive/40 pt-5">
+          <p className="font-display text-5xl font-light italic text-olive">2025</p>
+          <p className="mt-2 text-sm text-ink-soft">Williamsburg. Taller windows on North 8th, a quieter bar, the same fire.</p>
+        </div>
+      </div>
 
       <div className="mx-auto mt-14 max-w-3xl space-y-5 px-4 text-base leading-relaxed text-ink-soft sm:px-6">
         <p>
@@ -61,9 +74,10 @@ export default function About() {
         />
         <div>
           <p className="eyebrow text-olive">{restaurant.chef.title}</p>
-          <h2 className="mt-3 font-display text-4xl italic">{restaurant.chef.name}</h2>
+          <h2 className="mt-3 font-display text-5xl font-light italic">{restaurant.chef.name}</h2>
           <p className="mt-5 leading-relaxed text-ink-soft">{restaurant.chef.bio}</p>
-          <blockquote className="mt-8 border-l-2 border-brass pl-5 font-display text-2xl italic">
+          <blockquote className="mt-8 border-l-2 border-olive pl-5 font-display text-2xl italic">
+
             {restaurant.chef.quote}
           </blockquote>
         </div>
@@ -71,15 +85,15 @@ export default function About() {
 
       <section className="mx-auto mt-20 grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-3">
         {VALUES.map((v) => (
-          <article key={v.title} className="border-t border-brass pt-6">
-            <h3 className="font-display text-2xl italic">{v.title}</h3>
+          <article key={v.title} className="border-t border-ink/12 pt-6">
+            <h3 className="font-display text-2xl font-light italic">{v.title}</h3>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">{v.body}</p>
           </article>
         ))}
       </section>
 
       <div className="mt-16 text-center">
-        <Link to="/reserve" className="inline-flex min-h-12 items-center bg-wine px-6 text-[0.75rem] tracking-[0.16em] text-cream uppercase">
+        <Link to="/reserve" className="btn-line text-ink">
           Book a table
         </Link>
       </div>

@@ -2,6 +2,8 @@ export const restaurant = {
   name: 'Bella Vista',
   tagline: 'Wood fire. Quiet tables. The second room.',
   headline: 'Come to the table.',
+  since: '2018',
+  line: 'Oak. Pasta. Fire. Amaro.',
   email: 'reservations@bellavista.demo',
   phone: '(718) 555-1840',
   phoneHref: 'tel:+17185551840',

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { GALLERY, PHOTOS } from '../data/photos.js'
 import Picture from '../components/Image.jsx'
+import MasonryGrid from '../components/MasonryGrid.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 
 const FILTERS = [
@@ -9,119 +11,174 @@ const FILTERS = [
   { id: 'room', label: 'Room' },
 ]
 
+const HERO = 'gallery-hero'
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+function canViewTransition() {
+  return typeof document.startViewTransition === 'function' && !prefersReducedMotion()
+}
+
 export default function Gallery() {
   usePageTitle('Gallery — Bella Vista')
   const [filter, setFilter] = useState('all')
   const [active, setActive] = useState(null)
   const dialogRef = useRef(null)
+  const originRef = useRef(null)
+  const closingRef = useRef(false)
 
   const items = GALLERY.filter((g) => (filter === 'all' ? true : g.kind === filter))
   const photo = active ? PHOTOS[active.photo] : null
 
-  useEffect(() => {
-    const el = dialogRef.current
-    if (!el) return
-    if (active) el.showModal()
-    else if (el.open) el.close()
-  }, [active])
+  function thumbFrom(origin) {
+    return origin?.querySelector('.gallery-tile-img') ?? origin?.querySelector('img')
+  }
+
+  function openLightbox(item, origin) {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    originRef.current = origin
+    const thumb = thumbFrom(origin)
+
+    const apply = () => {
+      if (thumb) thumb.style.viewTransitionName = ''
+      flushSync(() => setActive(item))
+      if (!dialog.open) dialog.showModal()
+      const hero = dialog.querySelector('.lightbox-img')
+      if (hero) hero.style.viewTransitionName = HERO
+    }
+
+    if (!canViewTransition()) {
+      apply()
+      dialog.querySelector('.lightbox-close')?.focus()
+      return
+    }
+
+    if (thumb) {
+      thumb.style.transform = 'none'
+      thumb.style.viewTransitionName = HERO
+    }
+
+    try {
+      const transition = document.startViewTransition(apply)
+      transition.finished.finally(() => {
+        if (thumb) thumb.style.viewTransitionName = ''
+        dialog.querySelector('.lightbox-close')?.focus()
+      })
+    } catch {
+      apply()
+      if (thumb) thumb.style.viewTransitionName = ''
+      dialog.querySelector('.lightbox-close')?.focus()
+    }
+  }
+
+  function closeLightbox() {
+    const dialog = dialogRef.current
+    if (!dialog?.open || closingRef.current) return
+    const origin = originRef.current
+    const thumb = thumbFrom(origin)
+
+    const apply = () => {
+      const hero = dialog.querySelector('.lightbox-img')
+      if (hero) hero.style.viewTransitionName = ''
+      flushSync(() => setActive(null))
+      if (thumb) thumb.style.viewTransitionName = HERO
+      if (dialog.open) dialog.close()
+    }
+
+    if (!canViewTransition()) {
+      apply()
+      origin?.focus()
+      originRef.current = null
+      return
+    }
+
+    closingRef.current = true
+    try {
+      const transition = document.startViewTransition(apply)
+      transition.finished.finally(() => {
+        if (thumb) thumb.style.viewTransitionName = ''
+        origin?.focus()
+        originRef.current = null
+        closingRef.current = false
+      })
+    } catch {
+      apply()
+      if (thumb) thumb.style.viewTransitionName = ''
+      origin?.focus()
+      originRef.current = null
+      closingRef.current = false
+    }
+  }
 
   useEffect(() => {
     const el = dialogRef.current
     if (!el) return
-    const onClose = () => setActive(null)
-    el.addEventListener('close', onClose)
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      const onClick = (event) => {
-        if (event.target !== el) return
-        const rect = el.getBoundingClientRect()
-        const inside =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width
-        if (!inside) el.close()
-      }
-      el.addEventListener('click', onClick)
-      return () => {
-        el.removeEventListener('close', onClose)
-        el.removeEventListener('click', onClick)
-      }
+
+    const onCancel = (event) => {
+      event.preventDefault()
+      closeLightbox()
     }
-    return () => el.removeEventListener('close', onClose)
+    const onClick = (event) => {
+      if (event.target !== el) return
+      closeLightbox()
+    }
+    el.addEventListener('cancel', onCancel)
+    el.addEventListener('click', onClick)
+    return () => {
+      el.removeEventListener('cancel', onCancel)
+      el.removeEventListener('click', onClick)
+    }
   }, [])
 
   return (
-    <div className="bg-ink pt-24 pb-20 text-cream">
-      <header className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="eyebrow text-brass">Looking</p>
-        <h1 className="mt-3 font-display text-5xl italic">Gallery</h1>
-        <div className="mt-8 flex gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              className={`min-h-11 px-4 text-[0.72rem] tracking-[0.16em] uppercase ${
-                filter === f.id ? 'bg-cream text-ink' : 'border border-cream/30'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </header>
+    <div className="bg-cream pt-24 pb-20 text-ink">
+      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+        <header className="text-center">
+          <p className="eyebrow text-olive">Looking</p>
+          <h1 className="mt-4 font-display text-6xl font-light italic">Gallery</h1>
+          <div className="mt-10 flex justify-center gap-2">
+            {FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={`min-h-11 px-5 text-[0.66rem] tracking-[0.26em] uppercase ${
+                  filter === f.id ? 'bg-ink text-cream' : 'border border-ink/20 text-ink/70 hover:border-ink'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </header>
 
-      <ul className="mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-2 px-4 sm:grid-cols-3 sm:gap-3 sm:px-6 lg:grid-cols-4">
-        {items.map((item) => (
-          <li key={`${item.photo}-${item.caption}`}>
-            <button
-              type="button"
-              className="gallery-tile block w-full overflow-hidden"
-              aria-label={item.caption}
-              onClick={() => setActive(item)}
-            >
-              <Picture
-                name={item.photo}
-                width={800}
-                height={1000}
-                className="block aspect-3/4 w-full"
-                imgClassName="h-full w-full object-cover"
-                sizes="(max-width: 768px) 50vw, 25vw"
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
+        <MasonryGrid className="mt-10" items={items} onSelect={openLightbox} />
+      </div>
 
-      <dialog
-        ref={dialogRef}
-        className="lightbox"
-        closedby="any"
-        aria-labelledby="lightbox-title"
-      >
-        <form method="dialog" className="relative">
+      <dialog ref={dialogRef} className="lightbox" aria-labelledby="lightbox-title">
+        <div className="lightbox-stage">
           <p id="lightbox-title" className="sr-only">
             {active?.caption}
           </p>
           {photo ? (
             <Picture
               name={active.photo}
+              eager
               width={1600}
               height={1200}
-              className="block"
-              imgClassName="max-h-[82vh] w-auto max-w-[92vw] object-contain"
+              className="lightbox-picture"
+              imgClassName="lightbox-img"
               sizes="92vw"
             />
           ) : null}
-          <p className="mt-3 text-center font-display text-xl italic">{active?.caption}</p>
-          <button
-            type="submit"
-            className="absolute top-3 right-3 min-h-11 min-w-11 bg-ink/70 text-cream"
-            aria-label="Close"
-          >
+          <p className="lightbox-caption">{active?.caption}</p>
+          <button type="button" className="lightbox-close" aria-label="Close" onClick={closeLightbox}>
             ×
           </button>
-        </form>
+        </div>
       </dialog>
     </div>
   )

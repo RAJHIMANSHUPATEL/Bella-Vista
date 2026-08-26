@@ -1,24 +1,24 @@
 const TAGS = {
-  vegan: { label: 'Vegan', icon: 'V' },
-  veg: { label: 'Vegetarian', icon: 'VG' },
-  gf: { label: 'Gluten-free', icon: 'GF' },
+  vegan: { label: 'Vegan' },
+  veg: { label: 'Vegetarian' },
+  gf: { label: 'Gluten-free' },
 }
 
-export default function DietaryIcons({ tags = [] }) {
+export default function DietaryIcons({ tags = [], compact = false }) {
   if (!tags.length) return null
   return (
-    <ul className="mt-2 flex flex-wrap gap-1.5">
+    <ul
+      className={
+        compact
+          ? 'ml-1.5 inline-flex flex-wrap gap-x-2'
+          : 'mt-2 flex flex-wrap gap-x-3 gap-y-1'
+      }
+    >
       {tags.map((tag) => {
         const meta = TAGS[tag]
         if (!meta) return null
         return (
-          <li
-            key={tag}
-            className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-cream/80 px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider text-ink-soft"
-          >
-            <span aria-hidden="true" className="font-semibold text-olive">
-              {meta.icon}
-            </span>
+          <li key={tag} className="text-[0.58rem] tracking-[0.14em] text-ink-soft uppercase">
             {meta.label}
           </li>
         )

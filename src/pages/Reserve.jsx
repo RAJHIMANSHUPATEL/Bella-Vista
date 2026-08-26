@@ -88,8 +88,8 @@ export default function Reserve() {
   return (
     <div className="bg-paper pt-24 pb-24">
       <div className="mx-auto max-w-xl px-4 sm:px-6">
-        <p className="eyebrow text-wine">The book</p>
-        <h1 className="mt-3 font-display text-5xl italic">Reserve a table</h1>
+        <p className="eyebrow text-olive">The book</p>
+        <h1 className="mt-4 font-display text-6xl font-light italic">Reserve a table</h1>
         <p className="mt-3 text-sm text-ink-soft">
           Parties of 9 or more, call{' '}
           <a className="underline" href={restaurant.phoneHref}>
@@ -107,9 +107,9 @@ export default function Reserve() {
           ))}
         </ol>
 
-        <form onSubmit={onSubmit} className="mt-8 space-y-8 bg-cream p-6 shadow-[0_20px_50px_rgba(28,20,16,0.08)] sm:p-8">
+        <form onSubmit={onSubmit} className="mt-10 space-y-10 border border-ink/12 bg-cream/70 p-7 sm:p-10">
           <fieldset>
-            <legend className="font-display text-2xl italic">Party size</legend>
+            <legend className="font-display text-3xl font-light italic">Party size</legend>
             <div className="mt-4 flex flex-wrap gap-2">
               {Array.from({ length: 9 }, (_, i) => i + 1).map((n) => (
                 <button
@@ -120,7 +120,7 @@ export default function Reserve() {
                     setTime('')
                   }}
                   className={`slot-btn min-h-11 min-w-11 ${
-                    party === n ? 'bg-wine text-cream' : 'border border-ink/15 hover:border-wine'
+                    party === n ? 'border border-ink bg-ink text-cream' : 'border border-ink/15 hover:border-ink'
                   }`}
                 >
                   {n === 9 ? '9+' : n}
@@ -139,7 +139,7 @@ export default function Reserve() {
           </fieldset>
 
           <fieldset disabled={tooLarge} className="disabled:opacity-50">
-            <legend className="font-display text-2xl italic">Date</legend>
+            <legend className="font-display text-3xl font-light italic">Date</legend>
             <input
               type="date"
               required
@@ -160,7 +160,7 @@ export default function Reserve() {
           </fieldset>
 
           <fieldset disabled={tooLarge || !dateOk}>
-            <legend className="font-display text-2xl italic">Time</legend>
+            <legend className="font-display text-3xl font-light italic">Time</legend>
             {windows.map((win) => (
               <div key={win.service} className="mt-4">
                 <p className="eyebrow text-olive">{win.service}</p>
@@ -176,12 +176,12 @@ export default function Reserve() {
                         onClick={() => chooseTime(t)}
                         className={`slot-btn min-h-12 px-2 text-sm ${
                           selected
-                            ? 'bg-wine text-cream'
+                            ? 'border border-ink bg-ink text-cream'
                             : status.state === 'full' || status.state === 'too-small'
                               ? 'cursor-not-allowed border border-ink/10 text-ink/30 line-through'
                               : status.state === 'limited'
-                                ? 'border border-brass text-ink hover:bg-brass/20'
-                                : 'border border-ink/15 hover:border-wine'
+                                ? 'border border-olive text-ink hover:bg-olive/10'
+                                : 'border border-ink/15 hover:border-ink'
                         }`}
                       >
                         <span className="block">{toPrettyTime(t)}</span>
@@ -203,7 +203,7 @@ export default function Reserve() {
           </fieldset>
 
           <fieldset disabled={tooLarge} className="space-y-4">
-            <legend className="font-display text-2xl italic">Your details</legend>
+            <legend className="font-display text-3xl font-light italic">Your details</legend>
             <Field id="guest-name" label="Name" error="Name is required.">
               <input
                 id="guest-name"
@@ -274,7 +274,7 @@ export default function Reserve() {
           <button
             type="submit"
             disabled={tooLarge}
-            className="inline-flex min-h-12 w-full items-center justify-center bg-wine text-[0.78rem] font-semibold tracking-[0.16em] text-cream uppercase hover:bg-wine-deep disabled:opacity-40"
+            className="btn-solid w-full disabled:opacity-40"
           >
             Confirm reservation
           </button>

@@ -1,139 +1,138 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CATEGORIES, menu, formatPrice } from '../data/menu.js'
 import DietaryIcons from '../components/DietaryIcons.jsx'
-import Picture from '../components/Image.jsx'
 import JsonLd, { usePageTitle } from '../components/Seo.jsx'
 
-function Item({ item, expanded, onToggle }) {
+const BLURBS = {
+  starters: 'From the market this morning.',
+  pasta: 'Rolled before noon.',
+  mains: 'Through the oak oven.',
+  desserts: 'After the last Amaro.',
+  drinks: 'By the glass, and then another.',
+}
+
+function split(items) {
+  const mid = Math.ceil(items.length / 2)
+  return [items.slice(0, mid), items.slice(mid)]
+}
+
+function Item({ item }) {
   return (
-    <article
-      className="menu-row cursor-pointer border-b border-ink/10 py-5 md:cursor-default"
-      onClick={onToggle}
-    >
-      <div className="flex items-start gap-4">
-        {item.photo ? (
-          <div className="thumb hidden h-16 w-16 shrink-0 overflow-hidden sm:block">
-            <Picture
-              name={item.photo}
-              width={128}
-              height={128}
-              className="block h-full w-full"
-              imgClassName="h-full w-full object-cover"
-              sizes="64px"
-            />
-          </div>
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline">
-            <h3 className="font-display text-xl italic sm:text-2xl">
-              {item.name}
-              {item.chef ? (
-                <span className="ml-2 align-middle text-[0.65rem] font-sans font-medium tracking-[0.14em] text-wine uppercase not-italic">
-                  Chef’s pick
-                </span>
-              ) : null}
-              {item.spicy ? (
-                <span className="ml-2 align-middle text-[0.65rem] font-sans tracking-[0.14em] text-wine uppercase not-italic">
-                  Spicy
-                </span>
-              ) : null}
-            </h3>
-            <span className="menu-dots" aria-hidden="true" />
-            <span className="shrink-0 font-medium text-wine">{formatPrice(item.price)}</span>
-          </div>
-          <p className={`mt-1 text-sm leading-relaxed text-ink-soft ${expanded ? '' : 'line-clamp-2 md:line-clamp-none'}`}>
-            {item.description}
-          </p>
-          <DietaryIcons tags={item.tags} />
-        </div>
+    <article className="menu-row border-b border-ink/10 py-4">
+      <div className="flex items-baseline gap-3">
+        <h3 className="font-display text-[1.35rem] leading-tight font-light italic">
+          {item.name}
+          {item.chef ? (
+            <span className="ml-2 align-middle text-[0.58rem] font-sans font-medium tracking-[0.16em] text-olive uppercase not-italic">
+              Chef’s pick
+            </span>
+          ) : null}
+          {item.spicy ? (
+            <span className="ml-2 align-middle text-[0.58rem] font-sans tracking-[0.14em] text-wine uppercase not-italic">
+              Spicy
+            </span>
+          ) : null}
+        </h3>
+        <span className="menu-dots" aria-hidden="true" />
+        <span className="shrink-0 text-sm tracking-[0.16em] text-ink-soft">{formatPrice(item.price)}</span>
       </div>
+      <p className="mt-1.5 text-[0.88rem] leading-relaxed text-ink-soft">{item.description}</p>
+      <DietaryIcons tags={item.tags} />
     </article>
   )
 }
 
-function Section({ id, title, items, openId, setOpenId }) {
+function Panel({ label, items }) {
   return (
-    <section id={id} className="scroll-mt-28">
-      <h2 className="font-display text-4xl italic text-wine">{title}</h2>
-      <div className="mt-2">
-        {items.map((item) => (
-          <Item
-            key={item.name}
-            item={item}
-            expanded={openId === `${id}-${item.name}`}
-            onToggle={() =>
-              setOpenId((cur) => (cur === `${id}-${item.name}` ? null : `${id}-${item.name}`))
-            }
-          />
-        ))}
-      </div>
+    <section className="menu-panel">
+      {label ? <p className="eyebrow mb-3 text-olive">{label}</p> : null}
+      {items.map((item) => (
+        <Item key={item.name} item={item} />
+      ))}
     </section>
+  )
+}
+
+function CardBody({ active }) {
+  if (active === 'drinks') {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Panel label="Wine" items={menu.drinks.wine} />
+        <Panel label="Cocktails" items={menu.drinks.cocktails} />
+        <div className="md:col-span-2 lg:col-span-1">
+          <Panel label="Non-alcoholic" items={menu.drinks.nonAlc} />
+        </div>
+      </div>
+    )
+  }
+
+  const [left, right] = split(menu[active])
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Panel items={left} />
+      <Panel items={right} />
+    </div>
   )
 }
 
 export default function Menu() {
   usePageTitle('Menu — Bella Vista')
   const [active, setActive] = useState('starters')
-  const [openId, setOpenId] = useState(null)
+  const current = CATEGORIES.find((c) => c.id === active)
 
-  useEffect(() => {
-    const sections = CATEGORIES.map((c) => document.getElementById(c.id)).filter(Boolean)
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (vis?.target?.id) setActive(vis.target.id)
-      },
-      { rootMargin: '-30% 0px -55% 0px', threshold: [0.1, 0.4] },
-    )
-    sections.forEach((el) => obs.observe(el))
-    return () => obs.disconnect()
-  }, [])
+  function show(id) {
+    if (id === active) return
+    setActive(id)
+  }
+
+  function onTabKey(event, i) {
+    const last = CATEGORIES.length - 1
+    let next = i
+    if (event.key === 'ArrowRight') next = i === last ? 0 : i + 1
+    else if (event.key === 'ArrowLeft') next = i === 0 ? last : i - 1
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = last
+    else return
+    event.preventDefault()
+    show(CATEGORIES[next].id)
+    queueMicrotask(() => document.getElementById(`menu-tab-${CATEGORIES[next].id}`)?.focus())
+  }
 
   return (
-    <div className="bg-cream pt-24 pb-24">
+    <div className="menu-page pt-[4.25rem] sm:pt-20">
       <JsonLd />
-      <header className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <p className="eyebrow text-wine">The card</p>
-        <h1 className="mt-3 font-display text-5xl italic sm:text-6xl">Menu</h1>
-        <p className="mt-4 text-ink-soft">Printed nightly. Pasta rolled in the morning.</p>
-      </header>
+      <h1 className="sr-only">Menu</h1>
 
-      <div className="sticky top-16 z-20 mt-10 border-y border-ink/10 bg-cream/95 backdrop-blur-md sm:top-[4.5rem]">
-        <nav aria-label="Menu categories" className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-3">
-          {CATEGORIES.map((c) => (
-            <a
-              key={c.id}
-              href={`#${c.id}`}
-              className={`inline-flex min-h-11 shrink-0 items-center px-3 text-[0.72rem] tracking-[0.16em] uppercase ${
-                active === c.id ? 'bg-wine text-cream' : 'border border-ink/15 text-ink hover:border-wine'
-              }`}
-            >
-              {c.label}
-            </a>
-          ))}
-        </nav>
-      </div>
+      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
+        <div role="tablist" aria-label="Menu categories" className="menu-tabs">
+          {CATEGORIES.map((c, i) => {
+            const selected = c.id === active
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                id={`menu-tab-${c.id}`}
+                aria-selected={selected}
+                aria-controls="menu-panel"
+                tabIndex={selected ? 0 : -1}
+                className="menu-tab"
+                onClick={() => show(c.id)}
+                onKeyDown={(event) => onTabKey(event, i)}
+              >
+                {c.label}
+              </button>
+            )
+          })}
+        </div>
 
-      <div className="mx-auto mt-12 flex max-w-3xl flex-col gap-16 px-4 sm:px-6">
-        <Section id="starters" title="Starters" items={menu.starters} openId={openId} setOpenId={setOpenId} />
-        <Section id="pasta" title="Pasta" items={menu.pasta} openId={openId} setOpenId={setOpenId} />
-        <Section id="mains" title="Mains" items={menu.mains} openId={openId} setOpenId={setOpenId} />
-        <Section id="desserts" title="Desserts" items={menu.desserts} openId={openId} setOpenId={setOpenId} />
-        <section id="drinks" className="scroll-mt-28">
-          <h2 className="font-display text-4xl italic text-wine">Drinks</h2>
-          <h3 className="mt-8 font-display text-2xl italic">Wine</h3>
-          {menu.drinks.wine.map((item) => (
-            <Item key={item.name} item={item} expanded openId={openId} onToggle={() => {}} />
-          ))}
-          <h3 className="mt-10 font-display text-2xl italic">Cocktails</h3>
-          {menu.drinks.cocktails.map((item) => (
-            <Item key={item.name} item={item} expanded openId={openId} onToggle={() => {}} />
-          ))}
-          <h3 className="mt-10 font-display text-2xl italic">Non-alcoholic</h3>
-          {menu.drinks.nonAlc.map((item) => (
-            <Item key={item.name} item={item} expanded openId={openId} onToggle={() => {}} />
-          ))}
-        </section>
+        <div id="menu-panel" role="tabpanel" aria-labelledby={`menu-tab-${active}`} className="pt-7 pb-10">
+          <p className="font-display text-3xl font-light italic sm:text-4xl">{current.label}</p>
+          <p className="mt-1 text-sm text-ink-soft">{BLURBS[active]}</p>
+          <div className="mt-6">
+            <CardBody active={active} />
+          </div>
+        </div>
       </div>
     </div>
   )

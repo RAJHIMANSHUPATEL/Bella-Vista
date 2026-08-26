@@ -16,8 +16,8 @@ export default function Contact() {
   return (
     <div className="bg-cream pt-24 pb-24">
       <header className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="eyebrow text-wine">Find us</p>
-        <h1 className="mt-3 font-display text-5xl italic">Contact</h1>
+        <p className="eyebrow text-olive">Find us</p>
+        <h1 className="mt-4 font-display text-6xl font-light italic">Contact</h1>
       </header>
 
       <div className="mx-auto mt-12 grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-2">
@@ -29,7 +29,7 @@ export default function Contact() {
             {restaurant.address.zip}
           </p>
           <p className="mt-4">
-            <a className="text-wine underline-offset-4 hover:underline" href={restaurant.phoneHref}>
+            <a className="hover:text-ink" href={restaurant.phoneHref}>
               {restaurant.phone}
             </a>
             <br />
@@ -38,15 +38,15 @@ export default function Contact() {
             </a>
           </p>
           <p className="mt-4 flex gap-4 text-sm">
-            <a href={restaurant.instagram} className="hover:text-wine">
+            <a href={restaurant.instagram} className="hover:text-olive">
               {restaurant.instagramHandle}
             </a>
-            <a href={restaurant.facebook} className="hover:text-wine">
+            <a href={restaurant.facebook} className="hover:text-olive">
               Facebook
             </a>
           </p>
 
-          <h2 className="mt-10 font-display text-2xl italic">Hours</h2>
+          <h2 className="mt-10 font-display text-3xl font-light italic">Hours</h2>
           <ul className="mt-3 space-y-1.5 text-sm">
             {hours.map((h) => (
               <li key={h.day} className="flex justify-between gap-6 border-b border-ink/10 py-2">
@@ -57,7 +57,7 @@ export default function Contact() {
           </ul>
 
           <div className="mt-10">
-            <h2 className="font-display text-2xl italic">Write to us</h2>
+            <h2 className="font-display text-3xl font-light italic">Write to us</h2>
             <p className="mt-2 text-xs text-ink/50">Demo form — messages are not delivered.</p>
             {sent ? (
               <p className="mt-4 text-olive" role="status">
@@ -116,7 +116,7 @@ export default function Contact() {
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 items-center bg-wine px-6 text-[0.75rem] tracking-[0.16em] text-cream uppercase"
+                  className="btn-solid"
                 >
                   Send
                 </button>

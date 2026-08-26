@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
 
@@ -16,7 +16,12 @@ export default function Header() {
   const overHero = pathname === '/' && !scrolled && !open
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => {
+      setScrolled((prev) => {
+        const next = window.scrollY > 40
+        return prev === next ? prev : next
+      })
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -29,22 +34,24 @@ export default function Header() {
   const text = overHero ? 'text-cream' : 'text-ink'
   const bar = overHero
     ? 'bg-transparent'
-    : 'bg-cream/90 shadow-[0_1px_0_rgba(28,20,16,0.08)] backdrop-blur-md'
+    : 'border-b border-ink/10 bg-cream/80 backdrop-blur-md'
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${bar}`}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:h-[4.5rem] sm:px-6">
-        <Link to="/" className={`font-display text-2xl italic tracking-tight ${text}`}>
+    <header className={`fixed inset-x-0 top-0 z-40 transition-[background,border-color] duration-500 ${bar}`}>
+      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-5 sm:h-20 sm:px-8">
+        <Link to="/" className={`font-display text-[1.65rem] tracking-[0.08em] ${text}`}>
           Bella Vista
         </Link>
 
-        <nav className={`hidden items-center gap-8 text-[0.8rem] font-medium tracking-[0.18em] uppercase md:flex ${text}`}>
+        <nav className={`hidden items-center gap-10 text-[0.68rem] font-medium tracking-[0.28em] uppercase md:flex ${text}`}>
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `transition-opacity hover:opacity-70 ${isActive ? 'opacity-100' : 'opacity-80'}`
+                `relative py-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 ${
+                  isActive ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100'
+                }`
               }
             >
               {link.label}
@@ -53,10 +60,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/reserve"
-            className="inline-flex min-h-11 items-center bg-wine px-4 text-[0.75rem] font-semibold tracking-[0.16em] text-cream uppercase transition-colors hover:bg-wine-deep"
-          >
+          <Link to="/reserve" className={`btn-line ${overHero ? 'text-cream' : 'text-ink'}`}>
             Reserve
           </Link>
           <button
@@ -75,22 +79,18 @@ export default function Header() {
       </div>
 
       {open ? (
-        <nav
-          id="mobile-nav"
-          className="border-t border-ink/10 bg-cream px-4 py-5 md:hidden"
-        >
-          <ul className="flex flex-col gap-1">
+        <nav id="mobile-nav" className="border-t border-ink/10 bg-cream px-5 py-8 md:hidden">
+          <ul className="flex flex-col gap-2">
             {LINKS.map((link) => (
               <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  className="block min-h-11 py-2 font-display text-2xl italic text-ink"
-                >
+                <NavLink to={link.to} className="block min-h-11 py-2 font-display text-4xl italic text-ink">
                   {link.label}
                 </NavLink>
               </li>
             ))}
-            <li className="pt-2 text-sm text-ink-soft">{restaurant.address.neighborhood}</li>
+            <li className="pt-4 text-xs tracking-[0.22em] text-ink-soft uppercase">
+              {restaurant.address.neighborhood}
+            </li>
           </ul>
         </nav>
       ) : null}
