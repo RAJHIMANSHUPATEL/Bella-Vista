@@ -62,3 +62,15 @@ export function todayStripLabel(date = new Date()) {
   if (day.closed) return `Closed ${day.label}`
   return `Open today · ${hoursSummary(day)}`
 }
+
+/** Latest dinner close across the week, so the copy tracks `hours` instead of a literal. */
+export function lastSeating() {
+  const ends = hours.filter((h) => !h.closed && h.dinner).map((h) => h.dinner[1]).sort()
+  const latest = ends.at(-1)
+  return latest ? toPrettyTime(latest) : null
+}
+
+export function closedDaysLabel() {
+  const closed = hours.filter((h) => h.closed).map((h) => `${h.label}s`)
+  return closed.length ? `Closed ${closed.join(' & ')}` : null
+}

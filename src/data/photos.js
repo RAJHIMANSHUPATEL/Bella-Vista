@@ -97,6 +97,7 @@ export const PHOTOS = {
     unsplash: 'https://unsplash.com/photos/zlAysBHhNNo',
     id: 'photo-1514933651103-005eec06c04b',
   },
+  // Homepage hero. index.html preloads this id — keep them in sync.
   table: {
     name: 'table',
     alt: 'Set tables waiting for service',

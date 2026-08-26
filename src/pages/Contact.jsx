@@ -37,7 +37,7 @@ export default function Contact() {
               {restaurant.email}
             </a>
           </p>
-          <p className="mt-4 flex gap-4 text-sm">
+          <p className="mt-4 flex gap-4">
             <a href={restaurant.instagram} className="hover:text-olive">
               {restaurant.instagramHandle}
             </a>
@@ -47,7 +47,7 @@ export default function Contact() {
           </p>
 
           <h2 className="mt-10 font-display text-3xl font-light italic">Hours</h2>
-          <ul className="mt-3 space-y-1.5 text-sm">
+          <ul className="mt-3 space-y-1.5">
             {hours.map((h) => (
               <li key={h.day} className="flex justify-between gap-6 border-b border-ink/10 py-2">
                 <span>{h.label}</span>
@@ -58,70 +58,73 @@ export default function Contact() {
 
           <div className="mt-10">
             <h2 className="font-display text-3xl font-light italic">Write to us</h2>
-            <p className="mt-2 text-xs text-ink/50">Demo form — messages are not delivered.</p>
-            {sent ? (
-              <p className="mt-4 text-olive" role="status">
-                Thank you. In a real restaurant this would reach the host stand. Here, it stops on this page.
-              </p>
-            ) : (
-              <form onSubmit={onSubmit} className="mt-4 space-y-4">
-                <div className="field">
-                  <label htmlFor="c-name" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
-                    Name <span className="text-wine">*</span>
-                  </label>
-                  <input
-                    id="c-name"
-                    name="name"
-                    autoComplete="name"
-                    required
-                    className="min-h-12 w-full border border-ink/15 bg-cream px-3"
-                    aria-errormessage="c-name-error"
-                  />
-                  <p className="error-msg" id="c-name-error">
-                    <span aria-hidden="true">·</span> Name is required.
-                  </p>
-                </div>
-                <div className="field">
-                  <label htmlFor="c-email" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
-                    Email <span className="text-wine">*</span>
-                  </label>
-                  <input
-                    id="c-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    className="min-h-12 w-full border border-ink/15 bg-cream px-3"
-                    aria-errormessage="c-email-error"
-                  />
-                  <p className="error-msg" id="c-email-error">
-                    <span aria-hidden="true">·</span> A valid email is required.
-                  </p>
-                </div>
-                <div className="field">
-                  <label htmlFor="c-msg" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
-                    Message <span className="text-wine">*</span>
-                  </label>
-                  <textarea
-                    id="c-msg"
-                    name="message"
-                    required
-                    rows={5}
-                    className="w-full border border-ink/15 bg-cream px-3 py-2"
-                    aria-errormessage="c-msg-error"
-                  />
-                  <p className="error-msg" id="c-msg-error">
-                    <span aria-hidden="true">·</span> Please write a message.
-                  </p>
-                </div>
-                <button
-                  type="submit"
-                  className="btn-solid"
-                >
-                  Send
-                </button>
-              </form>
-            )}
+            <p className="mt-2 text-ink-muted">Demo form — messages are not delivered.</p>
+            <p className="mt-4 text-olive" role="status">
+              {sent
+                ? 'Thank you. In a real restaurant this would reach the host stand. Here, it stops on this page.'
+                : ''}
+            </p>
+            <form onSubmit={onSubmit} className="mt-4 space-y-4">
+              <div className="field">
+                <label htmlFor="c-name" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+                  Name{' '}
+                  <span className="text-wine" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <input
+                  id="c-name"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  className="min-h-12 w-full border border-ink/15 bg-cream px-3"
+                />
+                <p className="error-msg">
+                  <span aria-hidden="true">·</span> Name is required.
+                </p>
+              </div>
+              <div className="field">
+                <label htmlFor="c-email" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+                  Email{' '}
+                  <span className="text-wine" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <input
+                  id="c-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className="min-h-12 w-full border border-ink/15 bg-cream px-3"
+                />
+                <p className="error-msg">
+                  <span aria-hidden="true">·</span> A valid email is required.
+                </p>
+              </div>
+              <div className="field">
+                <label htmlFor="c-msg" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+                  Message{' '}
+                  <span className="text-wine" aria-hidden="true">
+                    *
+                  </span>
+                </label>
+                <textarea
+                  id="c-msg"
+                  name="message"
+                  required
+                  rows={5}
+                  className="w-full border border-ink/15 bg-cream px-3 py-2"
+                />
+                <p className="error-msg">
+                  <span aria-hidden="true">·</span> Please write a message.
+                </p>
+              </div>
+              <p className="text-ink-muted">Fields marked * are required.</p>
+              <button type="submit" className="btn-solid">
+                Send
+              </button>
+            </form>
           </div>
         </div>
 

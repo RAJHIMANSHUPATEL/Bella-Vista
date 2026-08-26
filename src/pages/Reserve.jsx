@@ -14,16 +14,17 @@ import {
   slotStatus,
 } from '../lib/reservations.js'
 
-const STEPS = ['Party', 'Date', 'Time', 'Details', 'Review']
-
-function Field({ id, label, error, children }) {
+function Field({ id, label, error, invalid, children }) {
   return (
     <div className="field">
       <label htmlFor={id} className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
-        {label} <span className="text-wine">*</span>
+        {label}{' '}
+        <span className="text-wine" aria-hidden="true">
+          *
+        </span>
       </label>
       {children}
-      <p className="error-msg" id={`${id}-error`}>
+      <p className="error-msg" id={`${id}-error`} data-invalid={invalid || undefined}>
         <span aria-hidden="true">·</span> {error}
       </p>
     </div>
@@ -41,6 +42,7 @@ export default function Reserve() {
   const [email, setEmail] = useState('')
   const [notes, setNotes] = useState('')
   const [submitError, setSubmitError] = useState('')
+  const [attempted, setAttempted] = useState(false)
   const [tick, setTick] = useState(0)
 
   const tooLarge = party > restaurant.partyMaxOnline
@@ -52,24 +54,48 @@ export default function Reserve() {
   max.setDate(max.getDate() + 60)
   const maxDate = max.toISOString().slice(0, 10)
 
-  function chooseTime(t) {
-    setTime(t)
-  }
+  const nameOk = Boolean(name.trim())
+  const phoneOk = isValidPhone(phone)
+  const emailOk = /\S+@\S+\.\S+/.test(email)
+  const detailsOk = nameOk && phoneOk && emailOk
+
+  const steps = [
+    { label: 'Party', done: !tooLarge },
+    { label: 'Date', done: dateOk },
+    { label: 'Time', done: Boolean(time) },
+    { label: 'Details', done: detailsOk },
+    { label: 'Review', done: false },
+  ]
+  const currentStep = steps.findIndex((s) => !s.done)
 
   function onSubmit(e) {
     e.preventDefault()
     setSubmitError('')
-    if (tooLarge) return
-    if (!dateOk || !time) {
-      setSubmitError('Choose a date and an open time.')
+    setAttempted(true)
+
+    if (tooLarge) {
+      setSubmitError(`For parties over ${restaurant.partyMaxOnline}, please call ${restaurant.phone}.`)
       return
     }
-    if (!name.trim() || !isValidPhone(phone) || !email.trim()) {
-      setSubmitError('Name, a 10-digit phone, and email are required.')
+    if (!dateOk) {
+      setSubmitError('Choose a date we are open.')
+      document.getElementById('guest-date')?.focus()
       return
     }
+    if (!time) {
+      setSubmitError('Choose a service time.')
+      document.getElementById('time-heading')?.scrollIntoView({ block: 'center' })
+      return
+    }
+    if (!detailsOk) {
+      setSubmitError('We still need your name, a 10-digit phone, and an email.')
+      const firstBad = !nameOk ? 'guest-name' : !phoneOk ? 'guest-phone' : 'guest-email'
+      document.getElementById(firstBad)?.focus()
+      return
+    }
+
     try {
-      createBooking({
+      const booking = createBooking({
         party: Number(party),
         date,
         time,
@@ -78,9 +104,10 @@ export default function Reserve() {
         email: email.trim(),
         notes: notes.trim(),
       })
-      navigate('/reserve/confirmed')
+      navigate(`/reserve/confirmed/${booking.id}`)
     } catch (err) {
       setSubmitError(err.message)
+      setTime('')
       setTick((n) => n + 1)
     }
   }
@@ -90,24 +117,45 @@ export default function Reserve() {
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         <p className="eyebrow text-olive">The book</p>
         <h1 className="mt-4 font-display text-6xl font-light italic">Reserve a table</h1>
-        <p className="mt-3 text-sm text-ink-soft">
-          Parties of 9 or more, call{' '}
+        <p className="mt-3 text-ink-soft">
+          Parties of {restaurant.partyMaxOnline + 1} or more, call{' '}
           <a className="underline" href={restaurant.phoneHref}>
             {restaurant.phone}
           </a>
           .
         </p>
 
-        <ol className="mt-8 flex gap-2 text-[0.65rem] tracking-[0.16em] uppercase text-ink/40">
-          {STEPS.map((s, i) => (
-            <li key={s} className={i === 0 ? 'text-wine' : ''}>
-              {s}
-              {i < STEPS.length - 1 ? <span className="mx-2">/</span> : null}
-            </li>
-          ))}
+        <ol className="mt-8 flex flex-wrap gap-x-2 gap-y-1 text-[0.65rem] tracking-[0.16em] uppercase">
+          {steps.map((step, i) => {
+            const isCurrent = i === currentStep
+            return (
+              <li
+                key={step.label}
+                aria-current={isCurrent ? 'step' : undefined}
+                className={step.done ? 'text-olive' : isCurrent ? 'text-ink' : 'text-ink-muted'}
+              >
+                {step.done ? (
+                  <span aria-hidden="true" className="mr-1">
+                    ✓
+                  </span>
+                ) : null}
+                {step.label}
+                <span className="sr-only">{step.done ? ' — done' : isCurrent ? ' — current step' : ''}</span>
+                {i < steps.length - 1 ? (
+                  <span className="mx-2 text-ink-muted" aria-hidden="true">
+                    /
+                  </span>
+                ) : null}
+              </li>
+            )
+          })}
         </ol>
 
-        <form onSubmit={onSubmit} className="mt-10 space-y-10 border border-ink/12 bg-cream/70 p-7 sm:p-10">
+        <form
+          onSubmit={onSubmit}
+          noValidate
+          className="mt-10 space-y-10 border border-ink/12 bg-cream/70 p-7 sm:p-10"
+        >
           <fieldset>
             <legend className="font-display text-3xl font-light italic">Party size</legend>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -115,6 +163,7 @@ export default function Reserve() {
                 <button
                   key={n}
                   type="button"
+                  aria-pressed={party === n}
                   onClick={() => {
                     setParty(n)
                     setTime('')
@@ -124,28 +173,34 @@ export default function Reserve() {
                   }`}
                 >
                   {n === 9 ? '9+' : n}
+                  <span className="sr-only"> {n === 9 ? 'nine or more guests' : 'guests'}</span>
                 </button>
               ))}
             </div>
             {tooLarge ? (
-              <p className="mt-4 text-sm text-wine">
+              <p className="mt-4 text-wine">
                 For 9 or more, call{' '}
                 <a className="underline" href={restaurant.phoneHref}>
                   {restaurant.phone}
                 </a>
-                . Online booking stops at 8.
+                . Online booking stops at {restaurant.partyMaxOnline}.
               </p>
             ) : null}
           </fieldset>
 
-          <fieldset disabled={tooLarge} className="disabled:opacity-50">
-            <legend className="font-display text-3xl font-light italic">Date</legend>
+          <div className={tooLarge ? 'opacity-50' : undefined}>
+            <label htmlFor="guest-date" className="block font-display text-3xl font-light italic">
+              Date
+            </label>
             <input
+              id="guest-date"
               type="date"
               required
+              disabled={tooLarge}
               min={minDate}
               max={maxDate}
               value={date}
+              aria-invalid={attempted && !dateOk ? true : undefined}
               onChange={(e) => {
                 setDate(e.target.value)
                 setTime('')
@@ -153,14 +208,16 @@ export default function Reserve() {
               className="mt-4 min-h-12 w-full border border-ink/15 bg-cream px-3"
             />
             {!dateOk ? (
-              <p className="mt-2 text-sm text-wine">We are closed Mondays, and past dates are not bookable.</p>
+              <p className="mt-2 text-wine">We are closed Mondays, and past dates are not bookable.</p>
             ) : (
-              <p className="mt-2 text-sm text-ink-soft">{hoursSummary(hours[new Date(`${date}T12:00`).getDay()])}</p>
+              <p className="mt-2 text-ink-soft">{hoursSummary(hours[new Date(`${date}T12:00`).getDay()])}</p>
             )}
-          </fieldset>
+          </div>
 
-          <fieldset disabled={tooLarge || !dateOk}>
-            <legend className="font-display text-3xl font-light italic">Time</legend>
+          <fieldset disabled={tooLarge || !dateOk} className="disabled:opacity-50">
+            <legend id="time-heading" className="font-display text-3xl font-light italic">
+              Time
+            </legend>
             {windows.map((win) => (
               <div key={win.service} className="mt-4">
                 <p className="eyebrow text-olive">{win.service}</p>
@@ -168,32 +225,39 @@ export default function Reserve() {
                   {win.times.map((t) => {
                     const status = slotStatus(date, t, tooLarge ? 2 : Number(party))
                     const selected = time === t
+                    const blocked = !status.available
+                    const note =
+                      status.state === 'full'
+                        ? 'Full'
+                        : status.state === 'too-small'
+                          ? `Seats ${status.remaining}`
+                          : status.state === 'limited'
+                            ? 'Limited'
+                            : 'Open'
                     return (
                       <button
                         key={t}
                         type="button"
-                        disabled={!status.available}
-                        onClick={() => chooseTime(t)}
-                        className={`slot-btn min-h-12 px-2 text-sm ${
+                        // aria-disabled rather than disabled: unavailable slots stay
+                        // focusable so keyboard and screen reader users can hear why.
+                        aria-disabled={blocked || undefined}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          if (blocked) return
+                          setTime(t)
+                        }}
+                        className={`slot-btn min-h-12 px-2 ${
                           selected
                             ? 'border border-ink bg-ink text-cream'
-                            : status.state === 'full' || status.state === 'too-small'
-                              ? 'cursor-not-allowed border border-ink/10 text-ink/30 line-through'
+                            : blocked
+                              ? 'cursor-not-allowed border border-ink/10 text-ink-muted line-through'
                               : status.state === 'limited'
                                 ? 'border border-olive text-ink hover:bg-olive/10'
                                 : 'border border-ink/15 hover:border-ink'
                         }`}
                       >
                         <span className="block">{toPrettyTime(t)}</span>
-                        <span className="block text-[0.62rem] tracking-wide uppercase">
-                          {status.state === 'full'
-                            ? 'Full'
-                            : status.state === 'too-small'
-                              ? `Seats ${status.remaining}`
-                              : status.state === 'limited'
-                                ? 'Limited'
-                                : 'Open'}
-                        </span>
+                        <span className="block text-[0.62rem] tracking-wide uppercase">{note}</span>
                       </button>
                     )
                   })}
@@ -202,9 +266,9 @@ export default function Reserve() {
             ))}
           </fieldset>
 
-          <fieldset disabled={tooLarge} className="space-y-4">
+          <fieldset disabled={tooLarge} className="space-y-4 disabled:opacity-50">
             <legend className="font-display text-3xl font-light italic">Your details</legend>
-            <Field id="guest-name" label="Name" error="Name is required.">
+            <Field id="guest-name" label="Name" error="Name is required." invalid={attempted && !nameOk}>
               <input
                 id="guest-name"
                 name="name"
@@ -213,10 +277,16 @@ export default function Reserve() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="min-h-12 w-full border border-ink/15 bg-cream px-3"
-                aria-errormessage="guest-name-error"
+                aria-invalid={attempted && !nameOk ? true : undefined}
+                aria-describedby={attempted && !nameOk ? 'guest-name-error' : undefined}
               />
             </Field>
-            <Field id="guest-phone" label="Phone" error="Enter a 10-digit US number.">
+            <Field
+              id="guest-phone"
+              label="Phone"
+              error="Enter a 10-digit US number."
+              invalid={attempted && !phoneOk}
+            >
               <input
                 id="guest-phone"
                 name="tel"
@@ -224,15 +294,20 @@ export default function Reserve() {
                 inputMode="numeric"
                 autoComplete="tel"
                 required
-                pattern="\(\d{3}\) \d{3}-\d{4}"
                 value={phone}
                 onChange={(e) => setPhone(formatPhone(e.target.value))}
                 placeholder="(718) 555-1840"
                 className="min-h-12 w-full border border-ink/15 bg-cream px-3"
-                aria-errormessage="guest-phone-error"
+                aria-invalid={attempted && !phoneOk ? true : undefined}
+                aria-describedby={attempted && !phoneOk ? 'guest-phone-error' : undefined}
               />
             </Field>
-            <Field id="guest-email" label="Email" error="A valid email is required.">
+            <Field
+              id="guest-email"
+              label="Email"
+              error="A valid email is required."
+              invalid={attempted && !emailOk}
+            >
               <input
                 id="guest-email"
                 name="email"
@@ -242,7 +317,8 @@ export default function Reserve() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="min-h-12 w-full border border-ink/15 bg-cream px-3"
-                aria-errormessage="guest-email-error"
+                aria-invalid={attempted && !emailOk ? true : undefined}
+                aria-describedby={attempted && !emailOk ? 'guest-email-error' : undefined}
               />
             </Field>
             <div>
@@ -258,6 +334,7 @@ export default function Reserve() {
                 className="w-full border border-ink/15 bg-cream px-3 py-2"
               />
             </div>
+            <p className="text-ink-muted">Fields marked * are required.</p>
           </fieldset>
 
           {time && !tooLarge ? (
@@ -269,13 +346,11 @@ export default function Reserve() {
             </div>
           ) : null}
 
-          {submitError ? <p className="text-sm text-wine">{submitError}</p> : null}
+          <p role="alert" className="text-wine">
+            {submitError}
+          </p>
 
-          <button
-            type="submit"
-            disabled={tooLarge}
-            className="btn-solid w-full disabled:opacity-40"
-          >
+          <button type="submit" className="btn-solid w-full">
             Confirm reservation
           </button>
         </form>

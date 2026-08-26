@@ -15,12 +15,15 @@
   --color-cream: #eef0e9;
   --color-paper: #e2e5db;
   --color-ink: #161714;
-  --color-ink-soft: #6b7064;
+  /* Secondary/tertiary body text. Both clear 4.5:1 on cream *and* on paper,
+     which is the tighter of the two and is what the menu panels use. */
+  --color-ink-soft: #575c51;
+  --color-ink-muted: #63685c;
   --color-wine: #7a4540;
   --color-wine-deep: #4e2c29;
-  --color-olive: #5c6453;
-  --color-brass: #5c6453;
-  --color-brass-dim: #3f4538;
+  /* Deepened from #5c6453: olive is a mid-tone, and at the old value even
+     text-cream/80 sat under 4.5:1 on the olive bands. Floor there is /80. */
+  --color-olive: #4f5647;
 }
 
 body:has(dialog.lightbox[open]) {
@@ -53,9 +56,31 @@ p {
   color: var(--color-cream);
 }
 
+/* currentColor rather than a fixed olive: the ring then contrasts with whatever
+   band it lands on, including the olive and ink sections where olive vanished. */
 :focus-visible {
-  outline: 1px solid var(--color-olive);
-  outline-offset: 4px;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: 0.85rem 1.4rem;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transform: translateY(-120%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline-offset: -4px;
 }
 
 .sr-only {
@@ -141,10 +166,18 @@ p {
 }
 
 .menu-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   background:
     radial-gradient(90rem 28rem at 50% -8%, color-mix(in srgb, var(--color-olive) 16%, var(--color-cream)), transparent 62%),
     linear-gradient(180deg, color-mix(in srgb, var(--color-olive) 7%, var(--color-cream)), var(--color-cream) 42%);
+}
+
+/* Keeps the closing reserve band pinned to the bottom of the first viewport
+   when a short category doesn't fill the page. */
+.menu-closer {
+  margin-top: auto;
 }
 
 .menu-tabs {
@@ -205,20 +238,25 @@ textarea {
 }
 
 .field input:user-invalid,
-.field textarea:user-invalid {
+.field textarea:user-invalid,
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
   border-color: var(--color-wine);
   background: color-mix(in srgb, var(--color-wine) 6%, var(--color-cream));
 }
 
+/* Kept out of the accessibility tree until it applies, so aria-describedby
+   only resolves to a message the guest can actually see. */
 .field .error-msg {
   display: none;
   color: var(--color-wine);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   margin-top: 0.35rem;
 }
 
 .field input:user-invalid + .error-msg,
-.field textarea:user-invalid + .error-msg {
+.field textarea:user-invalid + .error-msg,
+.field .error-msg[data-invalid] {
   display: flex;
   align-items: center;
   gap: 0.35rem;

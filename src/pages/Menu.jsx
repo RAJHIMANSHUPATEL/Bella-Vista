@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CATEGORIES, menu, formatPrice } from '../data/menu.js'
+import { lastSeating, todayStripLabel } from '../data/hours.js'
 import DietaryIcons from '../components/DietaryIcons.jsx'
 import JsonLd, { usePageTitle } from '../components/Seo.jsx'
 
@@ -36,7 +37,7 @@ function Item({ item }) {
         <span className="menu-dots" aria-hidden="true" />
         <span className="shrink-0 text-sm tracking-[0.16em] text-ink-soft">{formatPrice(item.price)}</span>
       </div>
-      <p className="mt-1.5 text-[0.88rem] leading-relaxed text-ink-soft">{item.description}</p>
+      <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-soft">{item.description}</p>
       <DietaryIcons tags={item.tags} />
     </article>
   )
@@ -75,14 +76,20 @@ function CardBody({ active }) {
   )
 }
 
+const DEFAULT_CATEGORY = 'starters'
+
 export default function Menu() {
   usePageTitle('Menu — Bella Vista')
-  const [active, setActive] = useState('starters')
+  // The query string is the source of truth so /menu?c=drinks is linkable and
+  // the back button steps through categories correctly.
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('c')
+  const active = CATEGORIES.some((c) => c.id === requested) ? requested : DEFAULT_CATEGORY
   const current = CATEGORIES.find((c) => c.id === active)
 
   function show(id) {
     if (id === active) return
-    setActive(id)
+    setParams(id === DEFAULT_CATEGORY ? {} : { c: id }, { replace: true })
   }
 
   function onTabKey(event, i) {
@@ -101,7 +108,13 @@ export default function Menu() {
   return (
     <div className="menu-page pt-[4.25rem] sm:pt-20">
       <JsonLd />
-      <h1 className="sr-only">Menu</h1>
+
+      <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
+        <p className="eyebrow text-olive">Printed this afternoon</p>
+        <h1 className="mt-3 font-display text-5xl leading-none font-light italic sm:text-6xl">
+          The carte
+        </h1>
+      </div>
 
       <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
         <div role="tablist" aria-label="Menu categories" className="menu-tabs">
@@ -127,13 +140,30 @@ export default function Menu() {
         </div>
 
         <div id="menu-panel" role="tabpanel" aria-labelledby={`menu-tab-${active}`} className="pt-7 pb-10">
-          <p className="font-display text-3xl font-light italic sm:text-4xl">{current.label}</p>
-          <p className="mt-1 text-sm text-ink-soft">{BLURBS[active]}</p>
+          <h2 className="font-display text-3xl font-light italic sm:text-4xl">{current.label}</h2>
+          <p className="mt-1 text-ink-soft">{BLURBS[active]}</p>
           <div className="mt-6">
             <CardBody active={active} />
           </div>
         </div>
       </div>
+
+      <aside className="menu-closer bg-olive text-cream">
+        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div>
+            <p className="eyebrow text-cream">Hungry yet</p>
+            <p className="mt-3 font-display text-3xl font-light italic sm:text-4xl">
+              The card changes. The fire doesn’t.
+            </p>
+            <p className="mt-2 text-cream/80">
+              {todayStripLabel()} · Last seating {lastSeating()}
+            </p>
+          </div>
+          <Link to="/reserve" className="btn-line shrink-0 text-cream">
+            Reserve a table
+          </Link>
+        </div>
+      </aside>
     </div>
   )
 }

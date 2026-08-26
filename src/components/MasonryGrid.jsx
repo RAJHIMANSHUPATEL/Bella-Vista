@@ -1,47 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Picture from './Image.jsx'
 
-const SHAPES = [
-  { ratio: 'aspect-[3/4]', weight: 1.33 },
-  { ratio: 'aspect-[4/5]', weight: 1.25 },
-  { ratio: 'aspect-[2/3]', weight: 1.5 },
-  { ratio: 'aspect-[5/4]', weight: 0.8 },
-  { ratio: 'aspect-square', weight: 1 },
-  { ratio: 'aspect-[3/5]', weight: 1.66 },
-  { ratio: 'aspect-[4/3]', weight: 0.75 },
-]
+/** Height-to-width ratios, cycled so neighbouring tiles rarely match. */
+const RATIOS = [1.33, 1.25, 1.5, 0.8, 1, 1.66, 0.75]
 
-function columnCount() {
-  if (typeof window === 'undefined') return 3
-  return window.matchMedia('(min-width: 768px)').matches ? 3 : 2
-}
+const ROW_UNIT = 1
+const GAP = 12
 
-function pack(items, columns) {
-  const cols = Array.from({ length: columns }, () => [])
-  const heights = Array(columns).fill(0)
-  items.forEach((item, i) => {
-    let col = 0
-    for (let c = 1; c < columns; c += 1) {
-      if (heights[c] < heights[col]) col = c
-    }
-    const shape = SHAPES[i % SHAPES.length]
-    cols[col].push({ item, i, ratio: shape.ratio })
-    heights[col] += shape.weight
-  })
-  return cols
-}
-
-function Tile({ item, ratio }) {
+function Tile({ item }) {
   const photo = item.photo || item.name
   return (
-    <span className={`group relative block w-full overflow-hidden rounded-none ${ratio}`}>
+    <span className="group relative block h-full w-full overflow-hidden">
       <Picture
         name={photo}
         width={900}
         height={1200}
         className="block h-full w-full"
-        imgClassName="gallery-tile-img h-full w-full rounded-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        imgClassName="gallery-tile-img h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         sizes="(max-width: 768px) 50vw, 33vw"
       />
       {item.caption ? (
@@ -56,52 +32,72 @@ function Tile({ item, ratio }) {
 }
 
 export default function MasonryGrid({ items, onSelect, to, className = '' }) {
-  const [columns, setColumns] = useState(columnCount)
-  const cols = useMemo(() => pack(items, columns), [items, columns])
+  const gridRef = useRef(null)
+  const [columns, setColumns] = useState(3)
+  const [columnWidth, setColumnWidth] = useState(0)
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    const apply = () => setColumns(mq.matches ? 3 : 2)
-    apply()
-    mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
+    const el = gridRef.current
+    if (!el) return
+
+    const measure = () => {
+      const cols = window.matchMedia('(min-width: 768px)').matches ? 3 : 2
+      const total = el.clientWidth
+      setColumns(cols)
+      setColumnWidth((total - (cols - 1) * GAP) / cols)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
   return (
-    <div
-      className={`masonry-grid ${className}`}
+    <ul
+      ref={gridRef}
+      className={`masonry-grid m-0 grid list-none p-0 ${className}`}
       style={{
-        display: 'grid',
         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-        gap: columns === 3 ? '0.75rem' : '0.6rem',
+        gridAutoRows: `${ROW_UNIT}px`,
+        columnGap: `${GAP}px`,
+        rowGap: 0,
       }}
     >
-      {cols.map((col, ci) => (
-        <ul key={ci} className="m-0 flex min-w-0 list-none flex-col gap-2.5 p-0" style={{ gap: columns === 3 ? '0.75rem' : '0.6rem' }}>
-          {col.map(({ item, i, ratio }) => {
-            const photo = item.photo || item.name
-            return (
-              <li key={`${photo}-${i}`}>
-                {onSelect ? (
-                  <button
-                    type="button"
-                    className="block w-full text-left"
-                    data-gallery-origin={photo}
-                    aria-label={item.caption || photo}
-                    onClick={(event) => onSelect(item, event.currentTarget)}
-                  >
-                    <Tile item={item} ratio={ratio} />
-                  </button>
-                ) : (
-                  <Link to={to || '/gallery'} className="block w-full" aria-label={item.caption || 'Open gallery'}>
-                    <Tile item={item} ratio={ratio} />
-                  </Link>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      ))}
-    </div>
+      {items.map((item, i) => {
+        const photo = item.photo || item.name
+        const ratio = RATIOS[i % RATIOS.length]
+        // Row spans keep the staggered look while leaving DOM order equal to
+        // reading order, which column-packed masonry cannot do.
+        const span = columnWidth ? Math.round(columnWidth * ratio) + GAP : 1
+        return (
+          <li
+            key={`${photo}-${i}`}
+            className="min-w-0 pb-3"
+            style={{ gridRowEnd: `span ${span}` }}
+          >
+            {onSelect ? (
+              <button
+                type="button"
+                className="block h-full w-full text-left"
+                data-gallery-origin={photo}
+                aria-label={`Open ${item.caption || photo} full size`}
+                onClick={(event) => onSelect(item, event.currentTarget)}
+              >
+                <Tile item={item} />
+              </button>
+            ) : (
+              <Link
+                to={to || '/gallery'}
+                className="block h-full w-full"
+                aria-label={item.caption || 'Open gallery'}
+              >
+                <Tile item={item} />
+              </Link>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

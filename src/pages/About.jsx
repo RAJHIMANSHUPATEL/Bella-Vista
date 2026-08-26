@@ -33,11 +33,15 @@ export default function About() {
       <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-6 px-4 text-center sm:px-6">
         <div className="border-t border-olive/40 pt-5">
           <p className="font-display text-5xl font-light italic text-olive">{restaurant.since}</p>
-          <p className="mt-2 text-sm text-ink-soft">Carroll Gardens. Twenty-eight seats, an oven slightly too large, neighbors who stayed.</p>
+          <p className="mt-2 text-ink-soft">
+            Carroll Gardens. Twenty-eight seats, an oven slightly too large, neighbors who stayed.
+          </p>
         </div>
         <div className="border-t border-olive/40 pt-5">
           <p className="font-display text-5xl font-light italic text-olive">2025</p>
-          <p className="mt-2 text-sm text-ink-soft">Williamsburg. Taller windows on North 8th, a quieter bar, the same fire.</p>
+          <p className="mt-2 text-ink-soft">
+            Williamsburg. Taller windows on North 8th, a quieter bar, the same fire.
+          </p>
         </div>
       </div>
 
@@ -77,7 +81,6 @@ export default function About() {
           <h2 className="mt-3 font-display text-5xl font-light italic">{restaurant.chef.name}</h2>
           <p className="mt-5 leading-relaxed text-ink-soft">{restaurant.chef.bio}</p>
           <blockquote className="mt-8 border-l-2 border-olive pl-5 font-display text-2xl italic">
-
             {restaurant.chef.quote}
           </blockquote>
         </div>
@@ -87,7 +90,7 @@ export default function About() {
         {VALUES.map((v) => (
           <article key={v.title} className="border-t border-ink/12 pt-6">
             <h3 className="font-display text-2xl font-light italic">{v.title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft">{v.body}</p>
+            <p className="mt-3 leading-relaxed text-ink-soft">{v.body}</p>
           </article>
         ))}
       </section>

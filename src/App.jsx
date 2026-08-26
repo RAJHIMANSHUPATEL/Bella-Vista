@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -9,6 +9,7 @@ import Confirmation from './pages/Confirmation.jsx'
 import Gallery from './pages/Gallery.jsx'
 import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
+import NotFound from './pages/NotFound.jsx'
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -24,25 +25,27 @@ function ScrollToTop() {
 }
 
 function Layout() {
-  const { pathname } = useLocation()
-
   return (
     <>
       <ScrollToTop />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/menu" element={<Menu />} />
           <Route path="/reserve" element={<Reserve />} />
           <Route path="/reserve/confirmed" element={<Confirmation />} />
+          <Route path="/reserve/confirmed/:id" element={<Confirmation />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {pathname === '/menu' ? null : <Footer />}
+      <Footer />
     </>
   )
 }

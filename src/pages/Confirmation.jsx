@@ -1,20 +1,52 @@
 import { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
 import { toPrettyTime } from '../data/hours.js'
-import { downloadIcs, getLastBooking, prettyDate } from '../lib/reservations.js'
+import { downloadIcs, getBookingById, getLastBooking, prettyDate } from '../lib/reservations.js'
 import { usePageTitle } from '../components/Seo.jsx'
 
 export default function Confirmation() {
-  usePageTitle('You’re booked — Bella Vista')
   const navigate = useNavigate()
-  const booking = getLastBooking()
+  const { id } = useParams()
+  const booking = id ? getBookingById(id) : getLastBooking()
+  const missing = Boolean(id) && !booking
+
+  usePageTitle(missing ? 'Reservation not found — Bella Vista' : 'You’re booked — Bella Vista')
 
   useEffect(() => {
-    if (!booking) navigate('/reserve', { replace: true })
-  }, [booking, navigate])
+    if (!id && !booking) navigate('/reserve', { replace: true })
+  }, [id, booking, navigate])
 
-  if (!booking) return null
+  // No id and no booking in this session: the effect above is already redirecting.
+  if (!booking && !missing) return null
+
+  if (missing) {
+    return (
+      <div className="bg-cream px-4 pt-28 pb-24">
+        <div className="mx-auto max-w-lg text-center">
+          <p className="eyebrow text-olive">Reservation {id}</p>
+          <h1 className="mt-4 font-display text-5xl font-light italic">We can’t find that one.</h1>
+          <p className="mt-6 text-base leading-relaxed text-ink-soft">
+            Reservations on this demo are saved in the browser that made them, so a link opened
+            elsewhere won’t resolve. Call the house and we’ll find you in the book.
+          </p>
+          <p className="mt-6">
+            <a className="font-display text-3xl italic underline-offset-4 hover:underline" href={restaurant.phoneHref}>
+              {restaurant.phone}
+            </a>
+          </p>
+          <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Link to="/reserve" className="btn-solid">
+              Book a table
+            </Link>
+            <Link to="/menu" className="btn-line text-ink">
+              Read the menu
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="bg-cream px-4 pt-28 pb-24">
@@ -30,24 +62,21 @@ export default function Confirmation() {
         <p className="mt-6 text-sm text-ink-soft">
           {restaurant.address.line}
           <br />
-          {restaurant.phone}
+          <a className="underline-offset-4 hover:underline" href={restaurant.phoneHref}>
+            {restaurant.phone}
+          </a>
         </p>
         <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <button
-            type="button"
-            onClick={() => downloadIcs(booking)}
-            className="btn-solid"
-          >
+          <button type="button" onClick={() => downloadIcs(booking)} className="btn-solid">
             Add to calendar
           </button>
-          <Link
-            to="/menu"
-            className="btn-line text-ink"
-          >
+          <Link to="/menu" className="btn-line text-ink">
             Peek at the menu
           </Link>
         </div>
-        <p className="mt-10 text-xs text-ink/50">Demo restaurant — this reservation is stored only in this browser.</p>
+        <p className="mt-10 text-xs text-ink-muted">
+          Demo restaurant — this reservation is stored only in this browser.
+        </p>
       </div>
     </div>
   )

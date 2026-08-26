@@ -135,6 +135,11 @@ export function getLastBooking() {
   }
 }
 
+export function getBookingById(id) {
+  if (!id) return null
+  return loadBookings().find((b) => b.id === id) ?? null
+}
+
 export function prettyDate(iso) {
   return parseISODate(iso).toLocaleDateString('en-US', {
     weekday: 'long',

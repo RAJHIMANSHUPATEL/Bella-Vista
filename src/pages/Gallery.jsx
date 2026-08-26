@@ -139,20 +139,24 @@ export default function Gallery() {
         <header className="text-center">
           <p className="eyebrow text-olive">Looking</p>
           <h1 className="mt-4 font-display text-6xl font-light italic">Gallery</h1>
-          <div className="mt-10 flex justify-center gap-2">
+          <div role="group" aria-label="Filter photographs" className="mt-10 flex justify-center gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 type="button"
+                aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
                 className={`min-h-11 px-5 text-[0.66rem] tracking-[0.26em] uppercase ${
-                  filter === f.id ? 'bg-ink text-cream' : 'border border-ink/20 text-ink/70 hover:border-ink'
+                  filter === f.id ? 'bg-ink text-cream' : 'border border-ink/20 text-ink-soft hover:border-ink'
                 }`}
               >
                 {f.label}
               </button>
             ))}
           </div>
+          <p role="status" className="mt-4 text-ink-muted">
+            {items.length} {items.length === 1 ? 'photograph' : 'photographs'}
+          </p>
         </header>
 
         <MasonryGrid className="mt-10" items={items} onSelect={openLightbox} />
@@ -160,9 +164,6 @@ export default function Gallery() {
 
       <dialog ref={dialogRef} className="lightbox" aria-labelledby="lightbox-title">
         <div className="lightbox-stage">
-          <p id="lightbox-title" className="sr-only">
-            {active?.caption}
-          </p>
           {photo ? (
             <Picture
               name={active.photo}
@@ -174,7 +175,9 @@ export default function Gallery() {
               sizes="92vw"
             />
           ) : null}
-          <p className="lightbox-caption">{active?.caption}</p>
+          <p id="lightbox-title" className="lightbox-caption">
+            {active?.caption}
+          </p>
           <button type="button" className="lightbox-close" aria-label="Close" onClick={closeLightbox}>
             ×
           </button>
