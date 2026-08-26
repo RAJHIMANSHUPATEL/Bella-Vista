@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { GALLERY, PHOTOS } from '../data/photos.js'
 import Picture from '../components/Image.jsx'
 import MasonryGrid from '../components/MasonryGrid.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 
 const FILTERS = [
@@ -134,11 +135,9 @@ export default function Gallery() {
   }, [])
 
   return (
-    <div className="bg-cream pt-24 pb-20 text-ink">
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <header className="text-center">
-          <p className="eyebrow text-olive">Looking</p>
-          <h1 className="mt-4 font-display text-6xl font-light italic">Gallery</h1>
+    <div className="page bg-cream text-ink">
+      <div className="shell">
+        <PageHeader kicker="Looking" title="Gallery" align="center">
           <div role="group" aria-label="Filter photographs" className="mt-10 flex justify-center gap-2">
             {FILTERS.map((f) => (
               <button
@@ -146,18 +145,16 @@ export default function Gallery() {
                 type="button"
                 aria-pressed={filter === f.id}
                 onClick={() => setFilter(f.id)}
-                className={`min-h-11 px-5 text-[0.66rem] tracking-[0.26em] uppercase ${
-                  filter === f.id ? 'bg-ink text-cream' : 'border border-ink/20 text-ink-soft hover:border-ink'
-                }`}
+                className={filter === f.id ? 'btn-solid' : 'btn-line text-ink-soft'}
               >
                 {f.label}
               </button>
             ))}
           </div>
-          <p role="status" className="mt-4 text-ink-muted">
+          <p role="status" className="meta mt-5 text-ink-muted">
             {items.length} {items.length === 1 ? 'photograph' : 'photographs'}
           </p>
-        </header>
+        </PageHeader>
 
         <MasonryGrid className="mt-10" items={items} onSelect={openLightbox} />
       </div>

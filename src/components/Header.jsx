@@ -55,14 +55,14 @@ export default function Header() {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-40 transition-[background,border-color] duration-500 ${bar}`}>
-      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-5 sm:h-20 sm:px-8">
+      <div className="shell flex h-[4.25rem] items-center justify-between gap-4 sm:h-20">
         <Link to="/" className={`font-display text-[1.65rem] tracking-[0.08em] ${text}`}>
           Bella Vista
         </Link>
 
         <nav
           aria-label="Primary"
-          className={`hidden items-center gap-10 text-[0.68rem] font-medium tracking-[0.28em] uppercase md:flex ${text}`}
+          className={`meta hidden items-center gap-10 md:flex ${text}`}
         >
           {LINKS.map((link) => (
             <NavLink
@@ -133,10 +133,7 @@ export default function Header() {
               </li>
             ))}
             <li className="pt-4">
-              <a
-                href={restaurant.phoneHref}
-                className="text-xs tracking-[0.22em] text-ink-soft uppercase hover:text-ink"
-              >
+              <a href={restaurant.phoneHref} className="meta text-ink-soft hover:text-ink">
                 {restaurant.phone}
               </a>
             </li>

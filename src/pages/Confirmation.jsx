@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
 import { toPrettyTime } from '../data/hours.js'
 import { downloadIcs, getBookingById, getLastBooking, prettyDate } from '../lib/reservations.js'
+import PageHeader from '../components/PageHeader.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 
 export default function Confirmation() {
@@ -22,11 +23,15 @@ export default function Confirmation() {
 
   if (missing) {
     return (
-      <div className="bg-cream px-4 pt-28 pb-24">
+      <div className="page bg-cream px-5 sm:px-8">
+        <PageHeader
+          kicker={`Reservation ${id}`}
+          title="We can’t find that one."
+          align="center"
+          className="mx-auto max-w-lg"
+        />
         <div className="mx-auto max-w-lg text-center">
-          <p className="eyebrow text-olive">Reservation {id}</p>
-          <h1 className="mt-4 font-display text-5xl font-light italic">We can’t find that one.</h1>
-          <p className="mt-6 text-base leading-relaxed text-ink-soft">
+          <p className="mt-6 leading-relaxed text-ink-soft">
             Reservations on this demo are saved in the browser that made them, so a link opened
             elsewhere won’t resolve. Call the house and we’ll find you in the book.
           </p>
@@ -49,17 +54,21 @@ export default function Confirmation() {
   }
 
   return (
-    <div className="bg-cream px-4 pt-28 pb-24">
+    <div className="page bg-cream px-5 sm:px-8">
+      <PageHeader
+        kicker="Confirmed"
+        title="You’re on the list."
+        align="center"
+        className="mx-auto max-w-lg"
+      />
       <div className="mx-auto max-w-lg text-center">
-        <p className="eyebrow text-olive">Confirmed</p>
-        <h1 className="mt-4 font-display text-6xl font-light italic">You’re on the list.</h1>
         <p className="mt-8 font-display text-4xl font-light italic text-ink-soft">{booking.id}</p>
         <p className="mt-6 text-lg leading-relaxed">
           {prettyDate(booking.date)} at {toPrettyTime(booking.time)}
           <br />
           Table for {booking.party}, under {booking.name}
         </p>
-        <p className="mt-6 text-sm text-ink-soft">
+        <p className="mt-6 text-ink-soft">
           {restaurant.address.line}
           <br />
           <a className="underline-offset-4 hover:underline" href={restaurant.phoneHref}>
@@ -74,7 +83,7 @@ export default function Confirmation() {
             Peek at the menu
           </Link>
         </div>
-        <p className="mt-10 text-xs text-ink-muted">
+        <p className="mt-10 text-ink-muted">
           Demo restaurant — this reservation is stored only in this browser.
         </p>
       </div>

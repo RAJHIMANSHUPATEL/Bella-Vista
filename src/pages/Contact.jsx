@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { restaurant } from '../data/restaurant.js'
 import { hours, hoursSummary } from '../data/hours.js'
+import PageHeader from '../components/PageHeader.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 
 export default function Contact() {
@@ -14,13 +15,12 @@ export default function Contact() {
   }
 
   return (
-    <div className="bg-cream pt-24 pb-24">
-      <header className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="eyebrow text-olive">Find us</p>
-        <h1 className="mt-4 font-display text-6xl font-light italic">Contact</h1>
-      </header>
+    <div className="page bg-cream">
+      <div className="shell">
+        <PageHeader kicker="Find us" title="Contact" />
+      </div>
 
-      <div className="mx-auto mt-12 grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-2">
+      <div className="shell mt-12 grid gap-12 lg:grid-cols-2">
         <div>
           <p className="text-lg">
             {restaurant.address.street}
@@ -66,7 +66,7 @@ export default function Contact() {
             </p>
             <form onSubmit={onSubmit} className="mt-4 space-y-4">
               <div className="field">
-                <label htmlFor="c-name" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+                <label htmlFor="c-name" className="label mb-1.5">
                   Name{' '}
                   <span className="text-wine" aria-hidden="true">
                     *
@@ -84,7 +84,7 @@ export default function Contact() {
                 </p>
               </div>
               <div className="field">
-                <label htmlFor="c-email" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+                <label htmlFor="c-email" className="label mb-1.5">
                   Email{' '}
                   <span className="text-wine" aria-hidden="true">
                     *
@@ -103,7 +103,7 @@ export default function Contact() {
                 </p>
               </div>
               <div className="field">
-                <label htmlFor="c-msg" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+                <label htmlFor="c-msg" className="label mb-1.5">
                   Message{' '}
                   <span className="text-wine" aria-hidden="true">
                     *
@@ -136,8 +136,8 @@ export default function Contact() {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
-          <p className="p-3 text-xs">
-            <a href={restaurant.mapsLink} className="underline-offset-4 hover:underline">
+          <p className="p-4">
+            <a href={restaurant.mapsLink} className="meta underline-offset-4 hover:underline">
               Open in Google Maps
             </a>
           </p>

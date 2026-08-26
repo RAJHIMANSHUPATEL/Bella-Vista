@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { CATEGORIES, menu, formatPrice } from '../data/menu.js'
 import { lastSeating, todayStripLabel } from '../data/hours.js'
 import DietaryIcons from '../components/DietaryIcons.jsx'
+import PageHeader from '../components/PageHeader.jsx'
 import JsonLd, { usePageTitle } from '../components/Seo.jsx'
 
 const BLURBS = {
@@ -24,18 +25,12 @@ function Item({ item }) {
         <h3 className="font-display text-[1.35rem] leading-tight font-light italic">
           {item.name}
           {item.chef ? (
-            <span className="ml-2 align-middle text-[0.58rem] font-sans font-medium tracking-[0.16em] text-olive uppercase not-italic">
-              Chef’s pick
-            </span>
+            <span className="tag ml-2 align-middle text-olive">Chef’s pick</span>
           ) : null}
-          {item.spicy ? (
-            <span className="ml-2 align-middle text-[0.58rem] font-sans tracking-[0.14em] text-wine uppercase not-italic">
-              Spicy
-            </span>
-          ) : null}
+          {item.spicy ? <span className="tag ml-2 align-middle text-wine">Spicy</span> : null}
         </h3>
         <span className="menu-dots" aria-hidden="true" />
-        <span className="shrink-0 text-sm tracking-[0.16em] text-ink-soft">{formatPrice(item.price)}</span>
+        <span className="meta shrink-0 text-ink-soft">{formatPrice(item.price)}</span>
       </div>
       <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-soft">{item.description}</p>
       <DietaryIcons tags={item.tags} />
@@ -109,14 +104,11 @@ export default function Menu() {
     <div className="menu-page pt-[4.25rem] sm:pt-20">
       <JsonLd />
 
-      <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
-        <p className="eyebrow text-olive">Printed this afternoon</p>
-        <h1 className="mt-3 font-display text-5xl leading-none font-light italic sm:text-6xl">
-          The carte
-        </h1>
+      <div className="shell pt-10 sm:pt-14">
+        <PageHeader kicker="Printed this afternoon" title="The carte" />
       </div>
 
-      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
+      <div className="shell py-6 sm:py-8">
         <div role="tablist" aria-label="Menu categories" className="menu-tabs">
           {CATEGORIES.map((c, i) => {
             const selected = c.id === active
@@ -149,7 +141,7 @@ export default function Menu() {
       </div>
 
       <aside className="menu-closer bg-olive text-cream">
-        <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="shell flex flex-col gap-5 py-12 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="eyebrow text-cream">Hungry yet</p>
             <p className="mt-3 font-display text-3xl font-light italic sm:text-4xl">

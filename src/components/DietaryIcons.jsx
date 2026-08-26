@@ -18,7 +18,7 @@ export default function DietaryIcons({ tags = [], compact = false }) {
         const meta = TAGS[tag]
         if (!meta) return null
         return (
-          <li key={tag} className="text-[0.58rem] tracking-[0.14em] text-ink-soft uppercase">
+          <li key={tag} className="tag text-ink-soft">
             {meta.label}
           </li>
         )

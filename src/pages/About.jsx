@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Picture from '../components/Image.jsx'
 import { restaurant } from '../data/restaurant.js'
+import PageHeader from '../components/PageHeader.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 
 const VALUES = [
@@ -22,15 +23,17 @@ export default function About() {
   usePageTitle('Our story — Bella Vista')
 
   return (
-    <div className="bg-cream pt-24 pb-24">
-      <header className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <p className="eyebrow text-olive">Since {restaurant.since}</p>
-        <h1 className="mt-4 font-display text-5xl leading-[1.05] font-light italic sm:text-6xl">
-          In the neighborhood, with the neighborhood at the table.
-        </h1>
-      </header>
+    <div className="page bg-cream">
+      <div className="shell">
+        <PageHeader
+          kicker={`Since ${restaurant.since}`}
+          title="In the neighborhood, with the neighborhood at the table."
+          align="center"
+          className="mx-auto max-w-3xl"
+        />
+      </div>
 
-      <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-6 px-4 text-center sm:px-6">
+      <div className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-6 px-5 text-center sm:px-8">
         <div className="border-t border-olive/40 pt-5">
           <p className="font-display text-5xl font-light italic text-olive">{restaurant.since}</p>
           <p className="mt-2 text-ink-soft">
@@ -45,7 +48,7 @@ export default function About() {
         </div>
       </div>
 
-      <div className="mx-auto mt-14 max-w-3xl space-y-5 px-4 text-base leading-relaxed text-ink-soft sm:px-6">
+      <div className="mx-auto mt-14 max-w-3xl space-y-5 px-5 leading-relaxed text-ink-soft sm:px-8">
         <p>
           Bella Vista opened in Carroll Gardens in 2018 as a twenty-eight-seat room with a wood oven
           that was slightly too large for the kitchen. People came for cacio e pepe and stayed for
@@ -67,7 +70,7 @@ export default function About() {
         </p>
       </div>
 
-      <section className="mx-auto mt-20 grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
+      <section className="mx-auto mt-20 grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2">
         <Picture
           name="chef"
           width={1200}
@@ -86,7 +89,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto mt-20 grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-3">
+      <section className="mx-auto mt-20 grid max-w-6xl gap-8 px-5 sm:px-8 md:grid-cols-3">
         {VALUES.map((v) => (
           <article key={v.title} className="border-t border-ink/12 pt-6">
             <h3 className="font-display text-2xl font-light italic">{v.title}</h3>

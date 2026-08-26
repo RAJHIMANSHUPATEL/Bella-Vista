@@ -21,8 +21,8 @@ function Tile({ item }) {
         sizes="(max-width: 768px) 50vw, 33vw"
       />
       {item.caption ? (
-        <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(22,21,19,0.78)_0%,rgba(22,21,19,0.18)_38%,transparent_58%)]">
-          <span className="absolute inset-x-0 bottom-0 px-4 pb-3.5 font-display text-lg font-light italic text-cream sm:px-5 sm:text-xl">
+        <span className="scrim">
+          <span className="scrim-caption scrim-caption--tight font-display text-lg font-light italic sm:text-xl">
             {item.caption}
           </span>
         </span>

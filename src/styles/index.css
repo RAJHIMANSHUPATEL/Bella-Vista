@@ -12,15 +12,20 @@
 @theme {
   --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-cream: #eef0e9;
-  --color-paper: #e2e5db;
-  --color-ink: #161714;
-  /* Secondary/tertiary body text. Both clear 4.5:1 on cream *and* on paper,
-     which is the tighter of the two and is what the menu panels use. */
+
+  /* Neutrals are warm (r > g > b) so the room reads as linen and firelight.
+     Olive stays cool, which is what gives the palette any temperature
+     contrast at all — previously every token sat in the same green family. */
+  --color-cream: #f3f0e8;
+  --color-paper: #e0dacb;
+  --color-ink: #171613;
+
+  /* Secondary text. ink-soft clears 4.5:1 on cream *and* on paper; ink-muted
+     only clears it on cream, so keep ink-muted off the paper bands. */
   --color-ink-soft: #575c51;
   --color-ink-muted: #63685c;
+
   --color-wine: #7a4540;
-  --color-wine-deep: #4e2c29;
   /* Deepened from #5c6453: olive is a mid-tone, and at the old value even
      text-cream/80 sat under 4.5:1 on the olive bands. Floor there is /80. */
   --color-olive: #4f5647;
@@ -95,11 +100,115 @@ p {
   border: 0;
 }
 
+/* ---- Small-caps register --------------------------------------------------
+   Four defined tiers. Everything tracked and uppercase should use one of
+   these rather than a one-off size, which is how this drifted to seven
+   sizes between 0.58rem and 0.75rem and nine letter-spacing values. */
+
 .eyebrow {
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.38em;
   text-transform: uppercase;
+}
+
+/* Informational small caps: hours, addresses, attributions, prices. */
+.meta {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Form labels. */
+.label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Inline badges: dietary flags, chef's pick, spicy. */
+.tag {
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- Layout shell --------------------------------------------------------
+   One measure and one gutter so page content lines up with the wordmark in
+   the fixed header, which also uses this width. */
+.shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .shell {
+    padding-inline: 2rem;
+  }
+}
+
+/* Standard inner-page frame. The fixed header is 4.25rem / 5rem tall, so
+   pt-24 (6rem) left only 16px of air beneath it on desktop. */
+.page {
+  padding-top: 7rem;
+  padding-bottom: 6rem;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding-top: 8.5rem;
+  }
+}
+
+/* ---- Photo scrim ---------------------------------------------------------
+   Single recipe for caption-over-image legibility. There were four slightly
+   different gradients doing this job. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-ink) 84%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 16%, transparent) 46%,
+    transparent 64%
+  );
+}
+
+.scrim-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 0 1.5rem 1.35rem;
+  color: var(--color-cream);
+}
+
+/* Modifiers rather than padding utilities: these rules are unlayered and
+   would win against `px-*`/`pb-*` anyway. */
+.scrim-caption--tight {
+  padding: 0 1rem 0.9rem;
+}
+
+.scrim-caption--roomy {
+  padding: 0 2rem 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .scrim-caption {
+    padding: 0 1.75rem 1.6rem;
+  }
+
+  .scrim-caption--tight {
+    padding: 0 1.25rem 1.05rem;
+  }
 }
 
 .rule {
@@ -115,7 +224,9 @@ p {
   padding: 0 1.7rem;
   border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
   background: transparent;
-  color: inherit;
+  /* No `color: inherit` here. These rules are unlayered, so they outrank
+     Tailwind's utilities layer — declaring color would defeat `text-cream`
+     and `text-ink` on every button that sets one. */
   font-size: 0.66rem;
   font-weight: 500;
   letter-spacing: 0.26em;
@@ -150,12 +261,34 @@ p {
   font-weight: 500;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  transition: background-color 280ms ease, border-color 280ms ease;
+  transition:
+    background-color 280ms ease,
+    color 280ms ease,
+    border-color 280ms ease;
 }
 
+/* Explicit ink rather than `inherit`, which only worked because every current
+   placement happens to sit on a light band. */
 .btn-solid:hover {
   background: transparent;
-  color: inherit;
+  color: var(--color-ink);
+}
+
+/* Bare text link that matches the button register, for tertiary actions
+   ("Full carte") that shouldn't carry a box. */
+.btn-ghost {
+  display: inline-flex;
+  min-height: 2.85rem;
+  align-items: center;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  transition: opacity 280ms ease;
+}
+
+.btn-ghost:hover {
+  opacity: 0.66;
 }
 
 .menu-dots {
@@ -283,7 +416,7 @@ dialog.lightbox[open] {
 }
 
 dialog.lightbox::backdrop {
-  background: rgba(22, 21, 19, 0.88);
+  background: color-mix(in srgb, var(--color-ink) 88%, transparent);
   backdrop-filter: blur(10px);
 }
 

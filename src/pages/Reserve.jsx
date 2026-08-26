@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
 import { hours, hoursSummary, toPrettyTime } from '../data/hours.js'
+import PageHeader from '../components/PageHeader.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 import {
   canBookDate,
@@ -17,7 +18,7 @@ import {
 function Field({ id, label, error, invalid, children }) {
   return (
     <div className="field">
-      <label htmlFor={id} className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+      <label htmlFor={id} className="label mb-1.5">
         {label}{' '}
         <span className="text-wine" aria-hidden="true">
           *
@@ -113,10 +114,9 @@ export default function Reserve() {
   }
 
   return (
-    <div className="bg-paper pt-24 pb-24">
-      <div className="mx-auto max-w-xl px-4 sm:px-6">
-        <p className="eyebrow text-olive">The book</p>
-        <h1 className="mt-4 font-display text-6xl font-light italic">Reserve a table</h1>
+    <div className="page bg-paper">
+      <div className="mx-auto max-w-xl px-5 sm:px-8">
+        <PageHeader kicker="The book" title="Reserve a table" />
         <p className="mt-3 text-ink-soft">
           Parties of {restaurant.partyMaxOnline + 1} or more, call{' '}
           <a className="underline" href={restaurant.phoneHref}>
@@ -125,14 +125,14 @@ export default function Reserve() {
           .
         </p>
 
-        <ol className="mt-8 flex flex-wrap gap-x-2 gap-y-1 text-[0.65rem] tracking-[0.16em] uppercase">
+        <ol className="meta mt-8 flex flex-wrap gap-x-2 gap-y-1">
           {steps.map((step, i) => {
             const isCurrent = i === currentStep
             return (
               <li
                 key={step.label}
                 aria-current={isCurrent ? 'step' : undefined}
-                className={step.done ? 'text-olive' : isCurrent ? 'text-ink' : 'text-ink-muted'}
+                className={step.done ? 'text-olive' : isCurrent ? 'text-ink' : 'text-ink-soft'}
               >
                 {step.done ? (
                   <span aria-hidden="true" className="mr-1">
@@ -142,7 +142,7 @@ export default function Reserve() {
                 {step.label}
                 <span className="sr-only">{step.done ? ' — done' : isCurrent ? ' — current step' : ''}</span>
                 {i < steps.length - 1 ? (
-                  <span className="mx-2 text-ink-muted" aria-hidden="true">
+                  <span className="mx-2 text-ink-soft" aria-hidden="true">
                     /
                   </span>
                 ) : null}
@@ -250,14 +250,14 @@ export default function Reserve() {
                           selected
                             ? 'border border-ink bg-ink text-cream'
                             : blocked
-                              ? 'cursor-not-allowed border border-ink/10 text-ink-muted line-through'
+                              ? 'cursor-not-allowed border border-ink/10 text-ink-soft line-through'
                               : status.state === 'limited'
                                 ? 'border border-olive text-ink hover:bg-olive/10'
                                 : 'border border-ink/15 hover:border-ink'
                         }`}
                       >
                         <span className="block">{toPrettyTime(t)}</span>
-                        <span className="block text-[0.62rem] tracking-wide uppercase">{note}</span>
+                        <span className="tag block">{note}</span>
                       </button>
                     )
                   })}
@@ -322,7 +322,7 @@ export default function Reserve() {
               />
             </Field>
             <div>
-              <label htmlFor="guest-notes" className="mb-1.5 block text-xs tracking-[0.14em] uppercase">
+              <label htmlFor="guest-notes" className="label mb-1.5">
                 Notes
               </label>
               <textarea
@@ -334,7 +334,7 @@ export default function Reserve() {
                 className="w-full border border-ink/15 bg-cream px-3 py-2"
               />
             </div>
-            <p className="text-ink-muted">Fields marked * are required.</p>
+            <p className="text-ink-soft">Fields marked * are required.</p>
           </fieldset>
 
           {time && !tooLarge ? (

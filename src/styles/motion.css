@@ -100,18 +100,6 @@
     border-color 280ms ease;
 }
 
-.img-veil {
-  position: relative;
-}
-
-.img-veil::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(22, 21, 19, 0.32), transparent 45%);
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(gallery-hero) {
     animation-duration: 0.52s;
@@ -138,10 +126,10 @@
   }
 
   dialog.lightbox[open]::backdrop {
-    background-color: rgba(22, 21, 19, 0.88);
+    background-color: color-mix(in srgb, var(--color-ink) 88%, transparent);
 
     @starting-style {
-      background-color: rgba(22, 21, 19, 0);
+      background-color: color-mix(in srgb, var(--color-ink) 0%, transparent);
     }
   }
 }

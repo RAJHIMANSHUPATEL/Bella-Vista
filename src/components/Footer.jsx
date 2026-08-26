@@ -5,10 +5,10 @@ import { hours, hoursSummary } from '../data/hours.js'
 export default function Footer() {
   return (
     <footer className="bg-ink text-cream">
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 md:grid-cols-3">
+      <div className="shell grid gap-14 py-20 md:grid-cols-3">
         <div>
           <p className="font-display text-4xl italic font-light">Bella Vista</p>
-          <p className="mt-2 text-[0.68rem] tracking-[0.22em] text-cream/70 uppercase">
+          <p className="meta mt-2 text-cream/70">
             Since {restaurant.since} · {restaurant.address.neighborhood}
           </p>
           <p className="mt-4 max-w-xs leading-relaxed text-cream/70">{restaurant.tagline}</p>
@@ -29,7 +29,7 @@ export default function Footer() {
               {restaurant.phone}
             </a>
           </p>
-          <p className="mt-5 flex gap-6 text-[0.68rem] tracking-[0.22em] uppercase text-cream/70">
+          <p className="meta mt-5 flex gap-6 text-cream/70">
             <a href={restaurant.instagram} className="hover:text-cream">
               Instagram
             </a>
@@ -51,7 +51,7 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-cream/15 px-5 py-6 text-center text-[0.65rem] tracking-[0.18em] text-cream/60 uppercase">
+      <p className="meta border-t border-cream/15 px-5 py-6 text-center text-cream/60">
         Bella Vista is a fictional restaurant built as a portfolio demo.
       </p>
     </footer>

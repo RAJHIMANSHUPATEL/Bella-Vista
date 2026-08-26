@@ -1,17 +1,20 @@
 import { Link } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
+import PageHeader from '../components/PageHeader.jsx'
 import { usePageTitle } from '../components/Seo.jsx'
 
 export default function NotFound() {
   usePageTitle('Page not found — Bella Vista')
 
   return (
-    <div className="bg-cream px-5 pt-32 pb-28 sm:px-8">
+    <div className="page bg-cream px-5 sm:px-8">
+      <PageHeader
+        kicker="404"
+        title="That page left the table."
+        align="center"
+        className="mx-auto max-w-xl"
+      />
       <div className="mx-auto max-w-xl text-center">
-        <p className="eyebrow text-olive">404</p>
-        <h1 className="mt-4 font-display text-5xl leading-[1.05] font-light italic sm:text-6xl">
-          That page left the table.
-        </h1>
         <p className="mt-6 leading-relaxed text-ink-soft">
           The link may be old, or we may have moved it. The card, the room, and the book are all
           still here.
