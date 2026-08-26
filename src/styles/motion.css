@@ -1,0 +1,61 @@
+.hero-parallax {
+  overflow: clip;
+  view-timeline: --hero;
+}
+
+.hero-parallax .layer-image {
+  will-change: transform;
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  .hero-parallax .layer-image {
+    animation: hero-shift linear both;
+    animation-timeline: --hero;
+    animation-range: entry 0% exit 100%;
+  }
+}
+
+@keyframes hero-shift {
+  from {
+    transform: scale(1.12) translateY(0);
+  }
+  to {
+    transform: scale(1.2) translateY(8%);
+  }
+}
+
+.dish-card img,
+.gallery-tile img,
+.menu-row .thumb img {
+  transition: transform 220ms ease;
+}
+
+.dish-card:hover img,
+.gallery-tile:hover img {
+  transform: scale(1.06);
+}
+
+.menu-row {
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.menu-row:hover {
+  transform: translateX(4px);
+}
+
+.slot-btn {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-parallax .layer-image,
+  .dish-card img,
+  .gallery-tile img,
+  .menu-row,
+  .menu-row .thumb img,
+  .slot-btn {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

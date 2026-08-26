@@ -1,0 +1,64 @@
+/** Weekday: 0 Sun … 6 Sat. Closed Mondays (1). */
+
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+export const hours = [
+  { day: 0, label: 'Sunday', lunch: ['12:00', '14:30'], dinner: ['17:30', '21:30'] },
+  { day: 1, label: 'Monday', closed: true },
+  { day: 2, label: 'Tuesday', dinner: ['17:30', '21:30'] },
+  { day: 3, label: 'Wednesday', dinner: ['17:30', '21:30'] },
+  { day: 4, label: 'Thursday', dinner: ['17:30', '21:30'] },
+  { day: 5, label: 'Friday', dinner: ['17:30', '21:30'] },
+  { day: 6, label: 'Saturday', lunch: ['12:00', '14:30'], dinner: ['17:30', '21:30'] },
+]
+
+export function todayHours(date = new Date()) {
+  return hours[date.getDay()]
+}
+
+export function formatRange(range) {
+  if (!range) return null
+  return `${toPrettyTime(range[0])} – ${toPrettyTime(range[1])}`
+}
+
+export function toPrettyTime(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number)
+  const suffix = h >= 12 ? 'pm' : 'am'
+  const hour = h % 12 || 12
+  return m === 0 ? `${hour} ${suffix}` : `${hour}:${String(m).padStart(2, '0')} ${suffix}`
+}
+
+export function toISODate(date) {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+export function parseISODate(iso) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+export function isMonday(iso) {
+  return parseISODate(iso).getDay() === 1
+}
+
+export function isPastDate(iso) {
+  const today = toISODate(new Date())
+  return iso < today
+}
+
+export function hoursSummary(day) {
+  if (day.closed) return 'Closed'
+  const parts = []
+  if (day.lunch) parts.push(`Lunch ${formatRange(day.lunch)}`)
+  if (day.dinner) parts.push(`Dinner ${formatRange(day.dinner)}`)
+  return parts.join(' · ')
+}
+
+export function todayStripLabel(date = new Date()) {
+  const day = todayHours(date)
+  if (day.closed) return `Closed ${day.label}`
+  return `Open today · ${hoursSummary(day)}`
+}
