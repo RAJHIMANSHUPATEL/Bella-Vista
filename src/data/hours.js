@@ -74,3 +74,40 @@ export function closedDaysLabel() {
   const closed = hours.filter((h) => h.closed).map((h) => `${h.label}s`)
   return closed.length ? `Closed ${closed.join(' & ')}` : null
 }
+
+function toMinutes(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+
+/**
+ * Whether the oak oven is in service right now — the house line, not a decoration.
+ */
+export function ovenStatus(date = new Date()) {
+  const day = todayHours(date)
+  if (day.closed) {
+    return { on: false, line: 'Mondays we rest.' }
+  }
+
+  const now = date.getHours() * 60 + date.getMinutes()
+  const windows = [day.lunch, day.dinner].filter(Boolean)
+
+  for (const range of windows) {
+    if (now >= toMinutes(range[0]) && now < toMinutes(range[1])) {
+      return { on: true, line: 'Il forno è acceso.' }
+    }
+  }
+
+  const next = windows.find((range) => now < toMinutes(range[0]))
+  if (next) {
+    return { on: false, line: `The oven lights at ${toPrettyTime(next[0])}.` }
+  }
+
+  const tomorrow = new Date(date)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  const nextDay = todayHours(tomorrow)
+  if (nextDay.closed) {
+    return { on: false, line: 'The oven is out. Closed Monday.' }
+  }
+  return { on: false, line: 'The oven is out. See you tomorrow.' }
+}

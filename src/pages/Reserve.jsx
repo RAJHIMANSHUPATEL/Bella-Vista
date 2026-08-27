@@ -132,7 +132,7 @@ export default function Reserve() {
               <li
                 key={step.label}
                 aria-current={isCurrent ? 'step' : undefined}
-                className={step.done ? 'text-olive' : isCurrent ? 'text-ink' : 'text-ink-soft'}
+                className={step.done ? 'text-wine' : isCurrent ? 'text-ink' : 'text-ink-soft'}
               >
                 {step.done ? (
                   <span aria-hidden="true" className="mr-1">
@@ -220,7 +220,7 @@ export default function Reserve() {
             </legend>
             {windows.map((win) => (
               <div key={win.service} className="mt-4">
-                <p className="eyebrow text-olive">{win.service}</p>
+                <p className="eyebrow text-wine">{win.service}</p>
                 <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {win.times.map((t) => {
                     const status = slotStatus(date, t, tooLarge ? 2 : Number(party))
@@ -252,7 +252,7 @@ export default function Reserve() {
                             : blocked
                               ? 'cursor-not-allowed border border-ink/10 text-ink-soft line-through'
                               : status.state === 'limited'
-                                ? 'border border-olive text-ink hover:bg-olive/10'
+                                ? 'border border-wine text-ink hover:bg-wine/10'
                                 : 'border border-ink/15 hover:border-ink'
                         }`}
                       >
@@ -339,7 +339,7 @@ export default function Reserve() {
 
           {time && !tooLarge ? (
             <div className="border-t border-ink/10 pt-6">
-              <p className="eyebrow text-olive">Review</p>
+              <p className="eyebrow text-wine">Review</p>
               <p className="mt-3 font-display text-2xl italic">
                 {prettyDate(date)} · {toPrettyTime(time)} · {party} {party === 1 ? 'guest' : 'guests'}
               </p>

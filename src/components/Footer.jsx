@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
 import { hours, hoursSummary } from '../data/hours.js'
+import Mark from './Mark.jsx'
 
 export default function Footer() {
   return (
     <footer className="bg-ink text-cream">
       <div className="shell grid gap-14 py-20 md:grid-cols-3">
         <div>
-          <p className="font-display text-4xl italic font-light">Bella Vista</p>
+          <p className="flex items-center gap-3">
+            <Mark className="h-10 w-8 text-cream" />
+            <span className="font-display text-4xl italic font-light">Bella Vista</span>
+          </p>
           <p className="meta mt-2 text-cream/70">
             Since {restaurant.since} · {restaurant.address.neighborhood}
           </p>

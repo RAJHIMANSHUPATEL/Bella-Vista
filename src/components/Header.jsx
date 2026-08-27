@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { restaurant } from '../data/restaurant.js'
+import Mark from './Mark.jsx'
 
 const LINKS = [
   { to: '/menu', label: 'Menu' },
@@ -11,22 +12,8 @@ const LINKS = [
 
 export default function Header() {
   const { pathname } = useLocation()
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const toggleRef = useRef(null)
-  const overHero = pathname === '/' && !scrolled && !open
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled((prev) => {
-        const next = window.scrollY > 40
-        return prev === next ? prev : next
-      })
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   useEffect(() => {
     setOpen(false)
@@ -50,20 +37,15 @@ export default function Header() {
     }
   }, [open])
 
-  const text = overHero ? 'text-cream' : 'text-ink'
-  const bar = overHero ? 'bg-transparent' : 'border-b border-ink/10 bg-cream/80 backdrop-blur-md'
-
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-[background,border-color] duration-500 ${bar}`}>
+    <header className="fixed inset-x-0 top-0 z-40 border-b border-ink/10 bg-cream">
       <div className="shell flex h-[4.25rem] items-center justify-between gap-4 sm:h-20">
-        <Link to="/" className={`font-display text-[1.65rem] tracking-[0.08em] ${text}`}>
-          Bella Vista
+        <Link to="/" className="flex items-center gap-2.5 text-ink">
+          <Mark className="h-8 w-6 text-ink" />
+          <span className="font-display text-[1.65rem] italic">Bella Vista</span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className={`meta hidden items-center gap-10 md:flex ${text}`}
-        >
+        <nav aria-label="Primary" className="meta hidden items-center gap-10 text-ink md:flex">
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -80,13 +62,13 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link to="/reserve" className={`btn-line ${overHero ? 'text-cream' : 'text-ink'}`}>
+          <Link to="/reserve" className="btn-solid">
             Reserve
           </Link>
           <button
             ref={toggleRef}
             type="button"
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center md:hidden ${text}`}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-ink md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}

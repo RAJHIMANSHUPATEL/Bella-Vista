@@ -25,7 +25,7 @@ function Item({ item }) {
         <h3 className="font-display text-[1.35rem] leading-tight font-light italic">
           {item.name}
           {item.chef ? (
-            <span className="tag ml-2 align-middle text-olive">Chef’s pick</span>
+            <span className="tag ml-2 align-middle text-wine">Chef’s pick</span>
           ) : null}
           {item.spicy ? <span className="tag ml-2 align-middle text-wine">Spicy</span> : null}
         </h3>
@@ -41,7 +41,7 @@ function Item({ item }) {
 function Panel({ label, items }) {
   return (
     <section className="menu-panel">
-      {label ? <p className="eyebrow mb-3 text-olive">{label}</p> : null}
+      {label ? <p className="eyebrow mb-3 text-wine">{label}</p> : null}
       {items.map((item) => (
         <Item key={item.name} item={item} />
       ))}
@@ -140,7 +140,7 @@ export default function Menu() {
         </div>
       </div>
 
-      <aside className="menu-closer bg-olive text-cream">
+      <aside className="menu-closer bg-wine text-cream">
         <div className="shell flex flex-col gap-5 py-12 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="eyebrow text-cream">Hungry yet</p>

@@ -38,10 +38,10 @@ export default function Contact() {
             </a>
           </p>
           <p className="mt-4 flex gap-4">
-            <a href={restaurant.instagram} className="hover:text-olive">
+            <a href={restaurant.instagram} className="hover:text-wine">
               {restaurant.instagramHandle}
             </a>
-            <a href={restaurant.facebook} className="hover:text-olive">
+            <a href={restaurant.facebook} className="hover:text-wine">
               Facebook
             </a>
           </p>
@@ -59,7 +59,7 @@ export default function Contact() {
           <div className="mt-10">
             <h2 className="font-display text-3xl font-light italic">Write to us</h2>
             <p className="mt-2 text-ink-muted">Demo form — messages are not delivered.</p>
-            <p className="mt-4 text-olive" role="status">
+            <p className="mt-4 text-wine" role="status">
               {sent
                 ? 'Thank you. In a real restaurant this would reach the host stand. Here, it stops on this page.'
                 : ''}

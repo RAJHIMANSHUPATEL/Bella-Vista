@@ -80,10 +80,10 @@ export default function About() {
           sizes="(max-width: 1024px) 100vw, 50vw"
         />
         <div>
-          <p className="eyebrow text-olive">{restaurant.chef.title}</p>
+          <p className="eyebrow text-wine">{restaurant.chef.title}</p>
           <h2 className="mt-3 font-display text-5xl font-light italic">{restaurant.chef.name}</h2>
           <p className="mt-5 leading-relaxed text-ink-soft">{restaurant.chef.bio}</p>
-          <blockquote className="mt-8 border-l-2 border-olive pl-5 font-display text-2xl italic">
+          <blockquote className="mt-8 border-l-2 border-wine pl-5 font-display text-2xl italic">
             {restaurant.chef.quote}
           </blockquote>
         </div>

@@ -1,34 +1,29 @@
-@import "@fontsource/cormorant-garamond/300.css";
-@import "@fontsource/cormorant-garamond/300-italic.css";
-@import "@fontsource/cormorant-garamond/400.css";
-@import "@fontsource/cormorant-garamond/400-italic.css";
-@import "@fontsource/cormorant-garamond/500.css";
-@import "@fontsource/cormorant-garamond/600-italic.css";
+@import "@fontsource/fraunces/latin-300.css";
+@import "@fontsource/fraunces/latin-300-italic.css";
+@import "@fontsource/fraunces/latin-400.css";
+@import "@fontsource/fraunces/latin-400-italic.css";
+@import "@fontsource/fraunces/latin-600-italic.css";
 @import "@fontsource/dm-sans/400.css";
 @import "@fontsource/dm-sans/500.css";
 @import "tailwindcss";
 @import "./motion.css";
 
 @theme {
-  --font-display: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Neutrals are warm (r > g > b) so the room reads as linen and firelight.
-     Olive stays cool, which is what gives the palette any temperature
-     contrast at all — previously every token sat in the same green family. */
-  --color-cream: #f3f0e8;
-  --color-paper: #e0dacb;
-  --color-ink: #171613;
+  /* Bible neutrals: linen, soot, garden olive. The signature is wine —
+     terracotta died to brown on cream because it had no blue in it. */
+  --color-cream: #f6efe6;
+  --color-paper: #e8dfd0;
+  --color-ink: #1c1410;
 
-  /* Secondary text. ink-soft clears 4.5:1 on cream *and* on paper; ink-muted
-     only clears it on cream, so keep ink-muted off the paper bands. */
+  /* Secondary text. ink-soft clears 4.5:1 on cream *and* on paper. */
   --color-ink-soft: #575c51;
   --color-ink-muted: #63685c;
 
-  --color-wine: #7a4540;
-  /* Deepened from #5c6453: olive is a mid-tone, and at the old value even
-     text-cream/80 sat under 4.5:1 on the olive bands. Floor there is /80. */
-  --color-olive: #4f5647;
+  --color-wine: #8a2a45;
+  --color-olive: #4a5c3a;
 }
 
 body:has(dialog.lightbox[open]) {
@@ -48,7 +43,7 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 300;
   text-wrap: balance;
 }
 
@@ -57,7 +52,7 @@ p {
 }
 
 ::selection {
-  background: var(--color-olive);
+  background: var(--color-wine);
   color: var(--color-cream);
 }
 
@@ -254,8 +249,8 @@ p {
   align-items: center;
   justify-content: center;
   padding: 0 1.7rem;
-  border: 1px solid var(--color-ink);
-  background: var(--color-ink);
+  border: 1px solid var(--color-wine);
+  background: var(--color-wine);
   color: var(--color-cream);
   font-size: 0.66rem;
   font-weight: 500;
@@ -267,11 +262,9 @@ p {
     border-color 280ms ease;
 }
 
-/* Explicit ink rather than `inherit`, which only worked because every current
-   placement happens to sit on a light band. */
 .btn-solid:hover {
   background: transparent;
-  color: var(--color-ink);
+  color: var(--color-wine);
 }
 
 /* Bare text link that matches the button register, for tertiary actions
@@ -303,8 +296,8 @@ p {
   flex-direction: column;
   min-height: 100dvh;
   background:
-    radial-gradient(90rem 28rem at 50% -8%, color-mix(in srgb, var(--color-olive) 16%, var(--color-cream)), transparent 62%),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-olive) 7%, var(--color-cream)), var(--color-cream) 42%);
+    radial-gradient(90rem 28rem at 50% -8%, color-mix(in srgb, var(--color-wine) 12%, var(--color-cream)), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-wine) 5%, var(--color-cream)), var(--color-cream) 42%);
 }
 
 /* Keeps the closing reserve band pinned to the bottom of the first viewport
@@ -317,7 +310,7 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  background: color-mix(in srgb, var(--color-olive) 14%, var(--color-cream));
+  background: color-mix(in srgb, var(--color-wine) 10%, var(--color-cream));
   padding: 0.2rem;
 }
 
@@ -351,7 +344,7 @@ p {
 
 .menu-panel {
   background: var(--color-paper);
-  box-shadow: inset 0 3px 0 var(--color-olive);
+  box-shadow: inset 0 3px 0 var(--color-wine);
   padding: 1.25rem 1.35rem 0.85rem;
 }
 
@@ -468,11 +461,109 @@ dialog.lightbox::backdrop {
 }
 
 .display-hero {
-  font-size: clamp(3.8rem, 12vw, 9.4rem);
-  line-height: 0.84;
-  letter-spacing: -0.04em;
+  font-size: clamp(3.6rem, 11vw, 8.4rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
   font-style: italic;
   font-weight: 300;
+}
+
+/* The home is a house card on the left and the fire on the right —
+   not a stock photo with type pasted over it. */
+.hero-split {
+  display: grid;
+  min-height: 100dvh;
+  background: var(--color-cream);
+}
+
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 7.5rem 1.25rem 2.5rem;
+}
+
+.hero-fire {
+  position: relative;
+  min-height: 54vh;
+  background: var(--color-ink);
+}
+
+.hero-fire picture,
+.hero-fire img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 54vh;
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .hero-fire picture,
+  .hero-fire img {
+    min-height: 100dvh;
+  }
+}
+
+.hero-fire-caption {
+  position: absolute;
+  z-index: 1;
+  left: 1rem;
+  bottom: 1rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.oven-coal {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  flex-shrink: 0;
+  background: var(--color-ink-muted);
+}
+
+.oven-coal[data-on] {
+  background: var(--color-wine);
+}
+
+.ticket {
+  background: var(--color-cream);
+  border: 1px dashed color-mix(in srgb, var(--color-ink) 28%, transparent);
+  padding: 1.75rem 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .hero-card {
+    padding-inline: 2rem;
+    padding-bottom: 3.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-split {
+    grid-template-columns: 1.08fr 0.92fr;
+  }
+
+  .hero-card {
+    padding: 8.5rem 3.5rem 4rem 2rem;
+  }
+
+  .hero-fire {
+    min-height: 100dvh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes coal {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  .oven-coal[data-on] {
+    animation: coal 1.8s ease-in-out infinite;
+  }
 }
 
 .display-quote {

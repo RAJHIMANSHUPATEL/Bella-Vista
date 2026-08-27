@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Picture from '../components/Image.jsx'
+import Mark from '../components/Mark.jsx'
 import JsonLd, { usePageTitle } from '../components/Seo.jsx'
 import { restaurant } from '../data/restaurant.js'
 import { tonight, formatPrice } from '../data/menu.js'
-import { closedDaysLabel, lastSeating, todayStripLabel } from '../data/hours.js'
+import { closedDaysLabel, lastSeating, ovenStatus, todayStripLabel } from '../data/hours.js'
 
 const HOUSE = [
   { n: 'I', title: 'Oak, not a switch', body: 'The oven runs on wood you can hear from the bar.' },
@@ -14,73 +14,47 @@ const HOUSE = [
 
 export default function Home() {
   usePageTitle('Bella Vista — Williamsburg')
-  const heroRef = useRef(null)
-
-  useEffect(() => {
-    const wrap = heroRef.current
-    if (!wrap) return
-    if (CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const bg = wrap.querySelector('.layer-image')
-    const fg = wrap.querySelector('.layer-copy')
-    if (!bg) return
-
-    const onScroll = () => {
-      const rect = wrap.getBoundingClientRect()
-      const p = Math.min(1, Math.max(0, -rect.top / (rect.height || 1)))
-      bg.style.transform = `translateY(${p * 12}%)`
-      if (fg) fg.style.transform = `translateY(${p * -6}%)`
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   const [featured] = tonight
+  const oven = ovenStatus()
 
   return (
     <>
       <JsonLd />
-      <section ref={heroRef} className="hero-parallax relative text-cream">
-        <div className="layer-image">
+      <section className="hero-split">
+        <div className="hero-card">
+          <p className="flex items-center gap-2.5">
+            <span className="oven-coal" data-on={oven.on || undefined} />
+            <span className="eyebrow text-wine">{oven.line}</span>
+          </p>
+          <p className="mt-8 font-display text-xl font-light italic text-ink-soft sm:text-2xl">Come to</p>
+          <h1 className="display-hero mt-1">the table.</h1>
+          <p className="mt-6 max-w-md font-display text-2xl font-light italic sm:text-3xl">{restaurant.line}</p>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <Link to="/reserve" className="btn-solid">
+              Reserve a table
+            </Link>
+            <Link to="/menu" className="btn-ghost text-ink-soft">
+              The carte
+            </Link>
+          </div>
+        </div>
+        <div className="hero-fire">
           <Picture
             name="table"
             eager
             width={1600}
             height={1066}
-            className="block h-full w-full"
+            className="block h-full min-h-[54vh] w-full lg:min-h-dvh"
             imgClassName="h-full w-full object-cover"
-            sizes="100vw"
+            sizes="(max-width: 1024px) 100vw, 48vw"
           />
-        </div>
-        <div className="absolute inset-0 z-[1] bg-[linear-gradient(to_bottom,rgba(23,22,19,0.62)_0%,rgba(23,22,19,0.2)_40%,rgba(23,22,19,0.5)_86%,var(--color-olive)_100%)]" />
-        <div className="layer-copy relative z-[2] flex min-h-dvh flex-col justify-end px-5 pb-16 pt-28 sm:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-20 lg:pb-20">
-          <div>
-            <p className="eyebrow text-cream/80">
-              {restaurant.address.neighborhood} · since {restaurant.since}
-            </p>
-            <p className="mt-5 font-display text-xl font-light italic text-cream/80 sm:text-2xl">Come to</p>
-            <h1 className="display-hero mt-1">the table.</h1>
-            <p className="mt-6 max-w-md font-display text-2xl font-light italic text-cream/90 sm:text-3xl">
-              {restaurant.line}
-            </p>
-          </div>
-          <div className="mt-10 max-w-xs lg:mb-3 lg:mt-0">
-            <p className="font-display text-xl font-light italic text-cream/80">Il forno è acceso.</p>
-            <div className="mt-6 flex flex-wrap gap-4">
-              <Link to="/reserve" className="btn-line text-cream">
-                Reserve a table
-              </Link>
-              <Link to="/menu" className="btn-ghost text-cream">
-                The carte
-              </Link>
-            </div>
-          </div>
+          <p className="hero-fire-caption meta">
+            {restaurant.address.street} · before service
+          </p>
         </div>
       </section>
 
-      <section aria-label="Today at a glance" className="bg-olive text-cream">
+      <section aria-label="Today at a glance" className="bg-wine text-cream">
         <div className="shell flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="meta">{todayStripLabel()}</p>
           <p className="meta text-cream/80">
@@ -94,14 +68,14 @@ export default function Home() {
 
       <section className="bg-paper">
         <div className="shell py-16 sm:py-20">
-          <p className="eyebrow text-olive">From the oven to last light</p>
+          <p className="eyebrow text-wine">From the oven to last light</p>
           <h2 className="mt-4 max-w-3xl font-display text-4xl font-light sm:text-5xl">
             A house that still rolls pasta in the morning, and keeps the fire close enough to hear.
           </h2>
-          <ul className="mt-14 grid gap-8 md:grid-cols-3 md:gap-10">
+          <ul className="mt-14 grid gap-4 md:grid-cols-3 md:gap-5">
             {HOUSE.map((rule) => (
-              <li key={rule.n} className="border-t border-olive/30 bg-cream px-6 py-8">
-                <p className="font-display text-3xl font-light italic text-olive">{rule.n}</p>
+              <li key={rule.n} className="ticket">
+                <p className="font-display text-3xl font-light italic text-wine">{rule.n}</p>
                 <h3 className="mt-3 font-display text-2xl font-light italic sm:text-3xl">{rule.title}</h3>
                 <p className="mt-3 max-w-xs leading-relaxed text-ink-soft">{rule.body}</p>
               </li>
@@ -114,11 +88,9 @@ export default function Home() {
         <div className="shell py-16 sm:py-20">
           <div className="flex items-end justify-between gap-6">
             <div>
-              <p className="eyebrow text-olive">Printed tonight</p>
+              <p className="eyebrow text-wine">Printed tonight</p>
               <h2 className="mt-3 font-display text-4xl font-light italic sm:text-5xl">From the fire</h2>
             </div>
-            {/* Visibility lives on the wrapper: .btn-ghost sets display and is
-                unlayered, so it would beat a `hidden` utility on the link. */}
             <span className="hidden sm:block">
               <Link to="/menu" className="btn-ghost text-ink-soft">
                 Full carte
@@ -192,8 +164,8 @@ export default function Home() {
               </div>
             </div>
             <div className="flex flex-col justify-center px-6 py-20 sm:px-14">
-              <p className="eyebrow text-olive">A neighborhood table</p>
-              <p className="mt-5 font-display text-5xl leading-none font-light italic text-olive sm:text-6xl">
+              <p className="eyebrow text-wine">A neighborhood table</p>
+              <p className="mt-5 font-display text-5xl leading-none font-light italic text-wine sm:text-6xl">
                 {restaurant.since}
                 <span className="mx-3 text-3xl text-ink-soft">→</span>
                 2025
@@ -256,8 +228,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-olive px-5 py-24 text-center text-cream sm:py-28">
-        <p className="eyebrow text-cream/80">Come on in</p>
+      <section className="bg-wine px-5 py-24 text-center text-cream sm:py-28">
+          <Mark className="mx-auto h-12 w-10 text-cream" />
+        <p className="eyebrow mt-8 text-cream/80">Come on in</p>
         <h2 className="mx-auto mt-6 max-w-3xl font-display text-5xl leading-[0.95] font-light italic sm:text-7xl">
           Come hungry.
           <br />
